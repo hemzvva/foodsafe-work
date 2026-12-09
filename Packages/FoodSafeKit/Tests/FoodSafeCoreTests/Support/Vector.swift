@@ -63,6 +63,20 @@ extension JSONValue {
         return value
     }
 
+    /// A JSON number as a Double: an integer is accepted where a Double is meant.
+    func number() throws -> Double {
+        switch self {
+        case .int(let value): return Double(value)
+        case .double(let value): return value
+        default: throw FixtureError.bad("not a number")
+        }
+    }
+
+    func optionalNumber(_ key: String) throws -> Double? {
+        guard let raw = self[key], !raw.isNull else { return nil }
+        return try raw.number()
+    }
+
     func day() throws -> CalendarDay { try Fixtures.day(try string()) }
 
     func epoch() throws -> Int { try Fixtures.epoch(try string()) }
@@ -89,6 +103,12 @@ extension JSONValue {
         let text = try string()
         guard let outcome = Outcome(rawValue: text) else { throw FixtureError.bad("outcome \(text)") }
         return outcome
+    }
+
+    func permissionState() throws -> PermissionState {
+        let text = try string()
+        guard let state = PermissionState(rawValue: text) else { throw FixtureError.bad("permission \(text)") }
+        return state
     }
 }
 
