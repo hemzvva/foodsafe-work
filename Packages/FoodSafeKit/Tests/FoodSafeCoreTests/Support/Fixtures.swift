@@ -53,6 +53,35 @@ enum Fixtures {
         try values.map { try row($0, content: content) }
     }
 
+    /// A recipe line written inline in a vector.
+    static func recipeLine(_ value: JSONValue) throws -> RecipeLine {
+        RecipeLine(
+            ingredientId: try value.required("ingredientId").string(),
+            amount: try value.required("amount").decimalText(),
+            unit: try value.required("unit").unit(),
+            isOptional: try value["isOptional"]?.bool() ?? false
+        )
+    }
+
+    /// The recipe that a B-16 vector builds from its lines (TESTING §3.2).
+    static func recipe(lines: [RecipeLine], baseServings: Int) -> Recipe {
+        Recipe(
+            id: "vector",
+            title: "Vector",
+            heroArtId: "recipe.vector",
+            totalMinutes: 1,
+            baseServings: baseServings,
+            lines: lines,
+            steps: [RecipeStep(
+                title: "Step",
+                instruction: "Step",
+                pictureId: "step.vector",
+                ingredientIds: [],
+                timerSeconds: nil
+            )]
+        )
+    }
+
     static func row(_ value: JSONValue, content: ContentBundle) throws -> Row {
         let ingredientId = try value.optionalText("ingredientId")
         let customName = try value.optionalText("customName")

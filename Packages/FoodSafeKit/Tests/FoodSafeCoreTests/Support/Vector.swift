@@ -105,4 +105,26 @@ enum VectorText {
     static func text(_ tier: MatchTier?) -> JSONValue {
         tier.map { .string($0.rawValue) } ?? .null
     }
+
+    /// The expected object of a B-08 vector: the lines, the tier, the rescue count and the status line.
+    static func matchText(_ match: Match, content: ContentBundle) -> JSONValue {
+        .object([
+            "lines": .array(match.statuses.map { .string($0.vectorText) }),
+            "tier": text(match.tier),
+            "rescueCount": .int(match.rescued.count),
+            "statusLine": .string(Matching.statusLine(match, content: content)),
+        ])
+    }
+}
+
+extension LineStatus {
+    /// `have`, `swap:<id>`, `missing` or `missingOptional`, as the vectors write it.
+    var vectorText: String {
+        switch self {
+        case .have: "have"
+        case .swap(let substituteId): "swap:\(substituteId)"
+        case .missing: "missing"
+        case .missingOptional: "missingOptional"
+        }
+    }
 }
