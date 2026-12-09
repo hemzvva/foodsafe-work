@@ -93,9 +93,35 @@ struct ContentTests {
         #expect(codeOf(try JSONEncoder().encode(changed)) == "unreadable")
     }
 
+    @Test("Content the five inline contents: three decode, two fail with missingFactor and parse")
+    func inlineContents() throws {
+        var unique: [JSONValue] = []
+        for rule in ["B-08", "B-10", "B-16"] {
+            for vector in try Fixtures.vectors(of: rule) {
+                guard let inline = vector.input["content"], !unique.contains(inline) else { continue }
+                unique.append(inline)
+            }
+        }
+        #expect(unique.count == 5)
+        var decoded = 0
+        var missing = 0
+        for inline in unique {
+            let data = try JSONEncoder().encode(inline)
+            do {
+                _ = try ContentBundle.decode(data)
+                decoded += 1
+            } catch {
+                #expect(error.code == "missingFactor")
+                missing += 1
+                _ = try ContentBundle.parse(data)
+            }
+        }
+        #expect(decoded == 3)
+        #expect(missing == 2)
+    }
+
     @Test("Content the error code is the case name")
-    func codes() {
-        #expect(ContentError.unreadable("x").code == "unreadable")
+    func codes() {        #expect(ContentError.unreadable("x").code == "unreadable")
         #expect(ContentError.badId("x").code == "badId")
         #expect(ContentError.badIngredient("x").code == "badIngredient")
         #expect(ContentError.badLine("x").code == "badLine")

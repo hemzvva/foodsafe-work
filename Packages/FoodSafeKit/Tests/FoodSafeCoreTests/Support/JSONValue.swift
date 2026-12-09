@@ -2,7 +2,7 @@ import Foundation
 
 /// One JSON value, decoded without coercing one case into another: a JSON
 /// `true` or `1.5` is never read as an `Int` (TESTING §3.1).
-enum JSONValue: Codable, Equatable {
+enum JSONValue: Codable, Equatable, Sendable {
     case null
     case bool(Bool)
     case int(Int)

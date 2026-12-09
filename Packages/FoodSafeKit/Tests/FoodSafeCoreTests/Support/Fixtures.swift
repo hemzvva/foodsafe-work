@@ -4,7 +4,7 @@ import Foundation
 /// The kit's fixture files, read from the test bundle (they are byte copies of
 /// `03-ENGINEERING/fixtures/`, kept in sync by `tools/sync_fixtures.sh`).
 enum Fixtures {
-    /// The fixed test date of BUSINESS-RULES.md.
+    /// The fixed test date of BUSINESS-RULES.md (2026-04-18).
     static var today: CalendarDay {
         CalendarDay(dayNumber: 20561)
     }
@@ -24,9 +24,99 @@ enum Fixtures {
     static func content() throws -> ContentBundle {
         try ContentBundle.decode(try data("c1"))
     }
+
+    /// The content of the vector when it has one, else `c1.json`; an inline
+    /// content is parsed, not checked (TESTING §3.2).
+    static func content(of vector: Vector) throws -> ContentBundle {
+        guard let inline = vector.input["content"] else { return try content() }
+        return try ContentBundle.parse(try JSONEncoder().encode(inline))
+    }
+
+    /// One vector rule's cases, in the order of the file.
+    static func vectors(of rule: String) throws -> [Vector] {
+        let file = try JSONDecoder().decode(VectorFile.self, from: try data("rules-vectors"))
+        guard let cases = file.rules[rule] else { throw FixtureError.missing(rule) }
+        return cases.map { Vector(rule: rule, name: $0.name, input: $0.input, expected: $0.expected) }
+    }
+
+    /// The row of a kitchen of `kitchens.json`, with the name resolved from the content.
+    /// `EMPTY` is the vectors' empty kitchen and has no rows in the file.
+    static func kitchen(_ name: String, content: ContentBundle) throws -> [Row] {
+        if name == "EMPTY" { return [] }
+        let file = try JSONDecoder().decode(KitchensFile.self, from: try data("kitchens"))
+        guard let rows = file.kitchens[name] else { throw FixtureError.missing(name) }
+        return try rows.map { try row($0, content: content) }
+    }
+
+    /// Rows written inline in a vector.
+    static func rows(_ values: [JSONValue], content: ContentBundle) throws -> [Row] {
+        try values.map { try row($0, content: content) }
+    }
+
+    static func row(_ value: JSONValue, content: ContentBundle) throws -> Row {
+        let ingredientId = try value.optionalText("ingredientId")
+        let customName = try value.optionalText("customName")
+        let name = ingredientId.flatMap { content.ingredient($0)?.name } ?? customName ?? ""
+        return Row(
+            id: try value.required("id").string(),
+            ingredientId: ingredientId,
+            name: name,
+            quantity: try value.required("quantity").decimalText(),
+            startingQuantity: try value.required("startingQuantity").decimalText(),
+            unit: try value.required("unit").unit(),
+            zone: try value.required("zone").zone(),
+            expiry: try value.required("expiryDate").day(),
+            addedAt: try value.required("addedAt").epoch(),
+            isEstimate: try value["expiryIsEstimate"]?.bool() ?? false
+        )
+    }
+
+    /// The day of a `YYYY-MM-DD` text.
+    static func day(_ text: String) throws -> CalendarDay {
+        guard let day = CalendarDay(iso: text) else { throw FixtureError.bad("day \(text)") }
+        return day
+    }
+
+    /// The day of a UTC instant text such as `2026-04-10T08:01:00Z` (or a
+    /// date-time without zone, whose first ten characters are the day).
+    static func epoch(_ text: String) throws -> Int {
+        let day = try day(String(text.prefix(10)))
+        let scalars = Array(text.unicodeScalars)
+        guard scalars.count >= 19, scalars[10] == "T", scalars[13] == ":", scalars[16] == ":"
+        else { return day.dayNumber * 86400 }
+        func two(_ index: Int) throws -> Int {
+            let high = scalars[index]
+            let low = scalars[index + 1]
+            guard ("0"..."9").contains(high), ("0"..."9").contains(low) else {
+                throw FixtureError.bad("instant \(text)")
+            }
+            return Int(high.value - 48) * 10 + Int(low.value - 48)
+        }
+        let seconds = try two(11) * 3600 + two(14) * 60 + two(17)
+        return day.dayNumber * 86400 + seconds
+    }
+
+    // MARK: - The file shapes
+
+    private struct VectorFile: Decodable {
+        let schema: Int
+        let rules: [String: [RawVector]]
+    }
+
+    private struct RawVector: Decodable {
+        let name: String
+        let input: JSONValue
+        let expected: JSONValue
+    }
+
+    private struct KitchensFile: Decodable {
+        let kitchens: [String: [JSONValue]]
+        let today: String
+    }
 }
 
-/// A fixture that the test bundle does not hold.
+/// A fixture that the test bundle does not hold, or a value of the wrong shape.
 enum FixtureError: Error {
     case missing(String)
+    case bad(String)
 }
