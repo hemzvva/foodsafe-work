@@ -174,5 +174,13 @@ The 141 mistakes of run 3 that no vector notices, by cause (D-055):
 | D-107 | a project-level `TARGETED_DEVICE_FAMILY` may make the app iPhone-only | read `TARGETED_DEVICE_FAMILY` from `xcodebuild -showBuildSettings` and the built Info.plist's `UIDeviceFamily` after an adversarial review | the value was `1,2`: XcodeGen's iOS application preset writes `1,2` at target level, which wins over the project settings | set it in the FoodSafe target settings | changed |
 | D-108 | the archive that is uploaded may hold the FS_ values because the checked build did | read `release.yml` against BUILD-ENVIRONMENT §7 check 1 | the archive is a separate rebuild and did not pass the three FS_ values, so it would ship them empty while the check passed on another binary | pass the values to the archive, and run `release_check.sh` on the archive itself | changed |
 
+### Core rules on iOS (T-09, T-10)
+| id | doubt | test | result | decision | status |
+|---|---|---|---|---|---|
+| D-109 | `NSDecimalRound` with `.plain` may not round every B-05 tie up on iOS 26 | the B-05 vectors on the iOS 26.5 simulator (CI run 48409231887) | every vector passed | keep the one rounding place | held |
+| D-110 | the 38-digit `Decimal` may lose the boundary cases | the B-04, B-05 and B-16 vectors | every vector passed | keep multiply first, divide last | held |
+| D-111 | typed throws around `JSONDecoder` may not compile | the first build of T-09, locally (Swift 6.0.3) and in CI (Swift 6.3.3) | compiled with zero warnings | keep `throws(ContentError)` | held |
+| D-112 | `JSONDecoder` may read `true` or `1.5` as an `Int` | the B-25 `report` vectors with `items: true` and `freeMB: 1.5` | both read `unknown`, as the oracle says | keep the strict `JSONValue` accessors | held |
+
 ## Tests that exist as scripts
 `_rebuild/tools/mutate_oracle.py`, `policy_teeth.py`, `alarm_plan_fuzz.py`, `order_of_operations_grid.py`, `inv_check.py`, `contrast_matrix.py`, `colour_calc.py`, `art_pale_check.py`, `ddd_fonts_art_checks.py`, `font_probe.py`, `import_art.py`, `make_fonts_manifest.py`. The kit's own tools (`rules_reference.py`, `factcheck_kit.py`, `validate_content.py`, `kit_check.py`) carry the doubts that must keep passing.

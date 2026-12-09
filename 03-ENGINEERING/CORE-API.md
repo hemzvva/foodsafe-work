@@ -510,13 +510,8 @@ Note: none
 
 ## 7. To confirm
 
-Each item is `confirm` until the test named in the last column has run.
+Settled by the T-09 and T-10 vectors on the iOS 26.5 simulator (CI run 48409231887): `NSDecimalRound` with `.plain` rounds every B-05 tie up, the `Decimal` arithmetic keeps the boundary cases exact, `Decimal(string:locale:)` behaves as the shape check of C-4 expects, typed throws compiles in the Swift 6 language mode of CI, and `JSONDecoder` refuses `true` and `1.5` for an `Int` (the B-25 report vectors with `items: true` and `freeMB: 1.5`).
 
 | Item | What is not known | Settled by |
 |---|---|---|
-| `NSDecimalRound` with `.plain` | Apple describes `.plain` as: round to the closest possible return value; when caught halfway between two positive numbers, round up. That it does so for every tie of B-05 on iOS 26 is not shown. | the B-05 vectors |
-| Exact `Decimal` arithmetic | Multiply first and divide last keeps the exact value when it has at most 38 digits; the 38-digit limit is Apple's `Decimal` precision. That the boundary cases come out exact is not shown. | the vectors of B-04 (`3.25 g`), B-05, B-16 (`533 g`) |
-| `Decimal(string:locale:)` | Apple's page gives the signature `init?(string: String, locale: Locale? = nil)` and says nothing about trailing characters. The shape check of C-4 makes the question moot. | the `parseDecimal` tests of §6 |
 | `lowercased()` outside ASCII | Whether it equals Python's `lower()` for every character, for example `İ`. The vectors hold ASCII names only, and every order stays total (C-7), so no rule depends on it. | nothing: recorded only |
-| Typed throws | That `throws(ContentError)` compiles around `JSONDecoder` calls inside `do` and `catch` in the Swift 6 language mode of the CI Xcode. If not, the signature becomes `throws` and the decoder maps every error to `ContentError`. | the first build of T-09 |
-| `JSONDecoder` and numbers | That it refuses `true` and `1.5` for an `Int`, which `JSONValue` relies on. | the B-25 `report` vectors with `items: true` and `freeMB: 1.5` |
