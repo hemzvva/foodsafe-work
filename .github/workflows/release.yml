@@ -35,6 +35,8 @@ jobs:
           chmod 600 "$key"
           echo "ASC_KEY_PATH=$key" >> "$GITHUB_ENV"
       - name: Set the build number
+        env:
+          BUILD_NUMBER_OFFSET: ${{ vars.BUILD_NUMBER_OFFSET }}
         run: |
           number="$(( ${BUILD_NUMBER_OFFSET:-0} + GITHUB_RUN_NUMBER ))"
           echo "BUILD_NUMBER=$number" >> "$GITHUB_ENV"
@@ -71,6 +73,9 @@ jobs:
         env:
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
           BUNDLE_ID: ${{ vars.BUNDLE_ID }}
+          FS_SUPPORT_EMAIL: ${{ vars.FS_SUPPORT_EMAIL }}
+          FS_PRIVACY_URL: ${{ vars.FS_PRIVACY_URL }}
+          FS_SUPPORT_URL: ${{ vars.FS_SUPPORT_URL }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
@@ -86,7 +91,19 @@ jobs:
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             BUNDLE_ID="$BUNDLE_ID" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID"
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            FS_SUPPORT_EMAIL="$FS_SUPPORT_EMAIL" \
+            FS_PRIVACY_URL="$FS_PRIVACY_URL" \
+            FS_SUPPORT_URL="$FS_SUPPORT_URL"
+      - name: Release check on the archive
+        env:
+          FS_SUPPORT_EMAIL: ${{ vars.FS_SUPPORT_EMAIL }}
+          FS_PRIVACY_URL: ${{ vars.FS_PRIVACY_URL }}
+          FS_SUPPORT_URL: ${{ vars.FS_SUPPORT_URL }}
+          LAST_UPLOADED_BUILD: ${{ vars.LAST_UPLOADED_BUILD }}
+        run: |
+          APP_PATH=build/FoodSafe.xcarchive/Products/Applications/FoodSafe.app \
+            bash tools/release_check.sh
       - name: Keep the symbols
         uses: actions/upload-artifact@v4
         with:

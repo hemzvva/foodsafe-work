@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main]
     paths-ignore:
       - "**/*.md"
       - "00-READ-FIRST/**"
@@ -48,8 +47,9 @@ jobs:
         run: bash tools/check_banned_api_selftest.sh
       - name: Release check fails while the owner's variables are empty
         run: |
-          if bash tools/release_check.sh; then
-            echo "release_check must fail when FS_SUPPORT_EMAIL is empty"
+          out="$(bash tools/release_check.sh || true)"
+          if [ "$out" != "release_check: 1 FS_SUPPORT_EMAIL is empty" ]; then
+            echo "expected the first check to fail on FS_SUPPORT_EMAIL, got: $out"
             exit 1
           fi
 
@@ -84,8 +84,6 @@ jobs:
           fi
           echo "Using simulator $udid"
           echo "SIMULATOR_UDID=$udid" >> "$GITHUB_ENV"
-      - name: Core tests on the host
-        run: swift test --package-path Packages/FoodSafeKit --filter FoodSafeCoreTests
       - name: Test with warnings as errors
         run: |
           xcodebuild test \

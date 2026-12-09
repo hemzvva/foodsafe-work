@@ -12,5 +12,7 @@ source_dir="$root/03-ENGINEERING/fixtures"
 target_dir="$root/Packages/FoodSafeKit/Tests/FoodSafeCoreTests/Fixtures"
 
 mkdir -p "$target_dir"
+# A fixture removed from the kit must not linger in the copy.
+rm -f "$target_dir"/*.json
 cp "$source_dir"/*.json "$target_dir"/
 echo "sync_fixtures: copied $(ls "$source_dir"/*.json | wc -l | tr -d ' ') files to ${target_dir#"$root"/}"

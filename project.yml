@@ -13,7 +13,6 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    TARGETED_DEVICE_FAMILY: "1"
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
     GCC_TREAT_WARNINGS_AS_ERRORS: YES
     CODE_SIGN_STYLE: Automatic
@@ -42,6 +41,9 @@ targets:
         product: FoodSafeFeatures
     settings:
       base:
+        # The iOS application preset writes "1,2" at target level, so this
+        # must be here, not in the project settings.
+        TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID)
         PRODUCT_NAME: FoodSafe
         INFOPLIST_FILE: App/Resources/Info.plist

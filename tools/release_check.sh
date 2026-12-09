@@ -39,7 +39,7 @@ alarm_key="NSAlarmKitUsageDescription"
 alarm_text="$(/usr/libexec/PlistBuddy -c "Print :$alarm_key" "$plist" 2>/dev/null)" \
     || fail "2 $alarm_key is missing from the built Info.plist"
 [[ -n "$alarm_text" ]] || fail "2 $alarm_key is empty in the built Info.plist"
-usage_keys="$(plutil -p "$plist" | grep -o '"[A-Za-z]*UsageDescription"' | tr -d '"' | sort -u)"
+usage_keys="$(plutil -p "$plist" | grep -o '"[^"]*UsageDescription"' | tr -d '"' | sort -u)"
 [[ "$usage_keys" == "$alarm_key" ]] \
     || fail "2 the usage descriptions are not exactly $alarm_key: $(echo "$usage_keys" | tr '\n' ' ')"
 
@@ -51,7 +51,7 @@ manifest_source="$root/04-APP-STORE/PrivacyInfo.xcprivacy"
 cmp -s "$manifest" "$manifest_source" || fail "3 the bundled privacy manifest differs from 04-APP-STORE"
 
 # 4. No entitlements file and no iCloud capability.
-entitlements="$(find "$root" -maxdepth 2 -name '*.entitlements' -not -path '*/.git/*' | head -1)"
+entitlements="$(find "$root" -name '*.entitlements' -not -path '*/.git/*' -not -path '*/build/*' -not -path '*/.build/*' | head -1)"
 [[ -z "$entitlements" ]] || fail "4 an entitlements file exists: ${entitlements#"$root"/}"
 if grep -qiE 'entitlements|icloud' "$root/project.yml"; then
     fail "4 project.yml declares an entitlements file or iCloud"

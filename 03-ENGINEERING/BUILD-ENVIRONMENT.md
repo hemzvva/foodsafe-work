@@ -25,7 +25,7 @@ Each command is run from the repository root. The scheme is `FoodSafe`. A simula
 | Generate the project | `xcodegen generate` |
 | Banned-API check | `bash tools/check_banned_api.sh` |
 | Kit checks | `python3 -I tools/kit_check.py` |
-| Core tests on the host | `swift test --package-path Packages/FoodSafeKit --filter FoodSafeCoreTests` (`confirm`; ARCHITECTURE §2 gives the fallback) |
+| Core tests on the host | not used: `swift test --filter` still builds every target, and the layers above Core import iOS-only frameworks, so the Core tests run in the simulator scheme like the others (ARCHITECTURE §2) |
 | All tests on the simulator | `xcodebuild test -project FoodSafe.xcodeproj -scheme FoodSafe -destination 'platform=iOS Simulator,name=<iPhone name from the list>,OS=26.5' -resultBundlePath build/test.xcresult` |
 | Zero warnings | the same run with `SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES` |
 | Archive | `xcodebuild archive -project FoodSafe.xcodeproj -scheme FoodSafe -configuration Release -destination 'generic/platform=iOS' -archivePath build/FoodSafe.xcarchive` plus the signing arguments of §6 |
