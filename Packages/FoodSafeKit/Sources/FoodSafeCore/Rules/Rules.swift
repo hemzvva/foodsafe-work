@@ -1,1 +1,1 @@
-// Rules: filled by the task cards in 05-PLAN/PLAN.md.
+// The rules of CORE-API §4 live here: one file for each rule family.

@@ -69,7 +69,7 @@ check X-05   'UUID\(\)'                                           core
 check X-06   '(^|[^[:alnum:]_])try!|(^|[^[:alnum:]_])as!|fatalError\(|precondition\(|assert\(' sources
 check X-07   'URLSession|NWConnection|CFNetwork'                   all
 check X-08   'UserDefaults|@AppStorage|@SceneStorage'              all
-check X-09   'Decimal\(string:'                                    core
+check X-09   'Decimal\(string:'                                    core DecimalSupport.swift
 check X-10   'String\(format:|NumberFormatter|\.formatted\('        core
 check X-10   'String\(format:|NumberFormatter|\.formatted\('        features
 check X-11   'import (Alamofire|Firebase|Sentry|Crashlytics|Mixpanel|Amplitude)' all

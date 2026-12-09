@@ -83,6 +83,11 @@ cat > "$services/MetricKitDiagnosticsSource.swift" <<'SWIFT'
 final class MetricKitDiagnosticsSource: NSObject, @unchecked Sendable { }
 SWIFT
 
+# The one X-09 exception.
+cat > "$core/DecimalSupport.swift" <<'SWIFT'
+let parsed = Decimal(string: "1")
+SWIFT
+
 # A file in `.build` is never read.
 cat > "$build/Generated.swift" <<'SWIFT'
 DispatchQueue.main.async { }
@@ -105,6 +110,11 @@ fi
 
 if grep -E '^X-12 .*MetricKitDiagnosticsSource\.swift' <<< "$out"; then
     echo "selftest: X-12 was reported for its one exception"
+    status=1
+fi
+
+if grep -E '^X-09 .*DecimalSupport\.swift' <<< "$out"; then
+    echo "selftest: X-09 was reported for its one exception"
     status=1
 fi
 
