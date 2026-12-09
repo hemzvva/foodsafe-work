@@ -82,6 +82,55 @@ enum Fixtures {
         )
     }
 
+    /// The record of a B-25 `report` vector (TESTING §3.3): a word outside a
+    /// list is nil, and a boolean or a fraction where an integer belongs is nil.
+    static func reportRecord(_ value: JSONValue) throws -> ReportRecord {
+        var record = ReportRecord()
+        record.appVersion = try value.optionalText("appVersion")
+        record.build = try value.optionalText("build")
+        record.channel = try word(value, "channel", as: ReportChannel.self)
+        record.deviceModel = try value.optionalText("deviceModel")
+        record.osVersion = try value.optionalText("osVersion")
+        record.osBuild = try value.optionalText("osBuild")
+        record.calendar = try value.optionalText("calendar")
+        record.tzOffsetMinutes = integer(value, "tzOffsetMinutes")
+        record.notifications = try word(value, "notifications", as: PermissionState.self)
+        record.alarms = try word(value, "alarms", as: PermissionState.self)
+        record.reminderMinute = integer(value, "reminderMinute")
+        record.textSize = try value.optionalText("textSize")
+        record.reduceMotion = boolean(value, "reduceMotion")
+        record.lowPower = boolean(value, "lowPower")
+        record.freeMB = integer(value, "freeMB")
+        record.items = integer(value, "items")
+        if let list = try value["diagnosticSizes"]?.array() {
+            record.diagnosticSizes = try list.map { try $0.int() }
+        }
+        if let list = try value["eventLines"]?.array() {
+            record.eventLines = try list.map { try $0.string() }
+        }
+        record.note = try value.optionalText("note")
+        return record
+    }
+
+    private static func word<T: RawRepresentable>(
+        _ value: JSONValue,
+        _ key: String,
+        as type: T.Type
+    ) throws -> T? where T.RawValue == String {
+        guard let text = try value.optionalText(key) else { return nil }
+        return T(rawValue: text)
+    }
+
+    private static func integer(_ value: JSONValue, _ key: String) -> Int? {
+        guard let raw = value[key], case .int(let number) = raw else { return nil }
+        return number
+    }
+
+    private static func boolean(_ value: JSONValue, _ key: String) -> Bool? {
+        guard let raw = value[key], case .bool(let flag) = raw else { return nil }
+        return flag
+    }
+
     static func row(_ value: JSONValue, content: ContentBundle) throws -> Row {
         let ingredientId = try value.optionalText("ingredientId")
         let customName = try value.optionalText("customName")
