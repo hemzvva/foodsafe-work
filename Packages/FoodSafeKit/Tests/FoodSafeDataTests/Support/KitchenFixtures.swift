@@ -67,12 +67,16 @@ enum KitchenFixtures {
         return day
     }
 
-    /// The day of a UTC instant text such as `2026-04-10T08:01:00Z`.
+    /// The day of a UTC instant text such as `2026-04-10T08:01:00Z`, or the
+    /// midnight of a date-only text; any other shape is an error, never a
+    /// guessed midnight.
     static func epoch(_ text: String) throws -> Int {
         let day = try day(String(text.prefix(10)))
         let scalars = Array(text.unicodeScalars)
-        guard scalars.count >= 19, scalars[10] == "T", scalars[13] == ":", scalars[16] == ":"
-        else { return day.dayNumber * 86_400 }
+        guard scalars.count != 10 else { return day.dayNumber * 86_400 }
+        guard scalars.count == 20, scalars[10] == "T", scalars[13] == ":",
+              scalars[16] == ":", scalars[19] == "Z"
+        else { throw FixtureError.bad("instant \(text)") }
         func two(_ index: Int) throws -> Int {
             let high = scalars[index]
             let low = scalars[index + 1]

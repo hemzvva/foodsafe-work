@@ -8,12 +8,16 @@ extension KitchenStore {
     /// The stored session with its timers, ordered by step, or nil.
     public func session() throws -> SessionRecord? {
         guard let session = try fetch(FetchDescriptor<StoredSession>()).first else { return nil }
+        guard let swaps = SessionSwaps.decode(session.swapsText) else {
+            reportOnce(.session)
+            return nil
+        }
         let timers = try fetch(FetchDescriptor<StoredTimer>()).sorted { $0.stepPosition < $1.stepPosition }
         return SessionRecord(
             recipeId: session.recipeId,
             servings: session.servings,
             currentStep: session.currentStep,
-            swaps: SessionSwaps.decode(session.swapsText) ?? [:],
+            swaps: swaps,
             startedAt: session.startedAt,
             touchedAt: session.touchedAt,
             timers: timers.map {

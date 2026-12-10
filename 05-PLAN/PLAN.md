@@ -55,7 +55,7 @@ Values: `not started`, `in progress`, `done`, `done-with-gaps` (say which in the
 | T-10b | core timers and alarm plan | done | CI run 48424794109 on `main`: every B-22 vector, all 27 alarm-plan cases, passes |
 | T-10c | core report and log | done | CI run 48424794109 on `main`: every B-25 and B-26 vector passes |
 | T-11 | data layer | in progress | the code and 60 Data tests are committed; the first CI run crashed on the simulator and is being fixed |
-| T-01 | design system | not started | |
+| T-01 | design system | done | CI run 48467563070 on `main`: `checks`, `build-test` and `ui-tests` green; the gallery screenshot is in the `ui-results` artifact |
 | T-02 | services | not started | |
 | T-12 | shell, launch, first run | not started | |
 | T-13 | home, this month, use first | not started | |

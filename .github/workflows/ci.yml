@@ -39,8 +39,10 @@ jobs:
         run: python3 -I tools/kit_check.py
       - name: Rules oracle check
         run: python3 -I tools/rules_reference.py --check 03-ENGINEERING/fixtures
-      - name: Fixture copy in the test target matches the kit
-        run: python3 -I tools/rules_reference.py --check Packages/FoodSafeKit/Tests/FoodSafeCoreTests/Fixtures
+      - name: Fixture copies in the test targets match the kit
+        run: |
+          python3 -I tools/rules_reference.py --check Packages/FoodSafeKit/Tests/FoodSafeCoreTests/Fixtures
+          python3 -I tools/rules_reference.py --check Packages/FoodSafeKit/Tests/FoodSafeDataTests/Fixtures
       - name: Banned API
         run: bash tools/check_banned_api.sh
       - name: Banned API selftest

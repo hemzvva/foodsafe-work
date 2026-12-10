@@ -1,6 +1,7 @@
 import FoodSafeCore
 @testable import FoodSafeData
 import Testing
+import SwiftData
 
 @MainActor
 @Suite("Data: the fixture kitchens")
@@ -62,7 +63,23 @@ struct KitchenFixtureTests {
                 #expect(read.notes == notes)
                 #expect(read.row == expected)
                 #expect(written.row == expected)
+                let allRows = try store.testContext.fetch(FetchDescriptor<StoredRow>())
+                let storedRow = try #require(allRows.first { $0.id == expected.id })
+                let expectedQuantity = try #require(DecimalSupport.scaledInt(expected.quantity, scale: 2))
+                let expectedStarting = try #require(DecimalSupport.scaledInt(expected.startingQuantity, scale: 2))
+                #expect(storedRow.quantityHundredths == expectedQuantity)
+                #expect(storedRow.startingHundredths == expectedStarting)
             }
         }
+    }
+
+    @Test("I-13 a malformed instant is an error, not midnight")
+    func malformedInstant() throws {
+        #expect(throws: FixtureError.self) { try KitchenFixtures.epoch("2026-04-10T08:01:00") }
+        #expect(throws: FixtureError.self) { try KitchenFixtures.epoch("2026-04-10Txx:01:00Z") }
+        #expect(throws: FixtureError.self) { try KitchenFixtures.epoch("2026-04-10 08:01") }
+        let midnight = try KitchenFixtures.epoch("2026-04-10")
+        let day = try KitchenFixtures.day("2026-04-10")
+        #expect(midnight == day.dayNumber * 86_400)
     }
 }

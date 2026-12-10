@@ -10,6 +10,7 @@ public struct StockRecord: Sendable, Equatable, Identifiable {
     /// The id of the row.
     public var id: String { row.id }
 
+    /// A record from a Core row and its note.
     public init(row: Row, notes: String) {
         self.row = row
         self.notes = notes

@@ -16,6 +16,7 @@ public struct SessionRecord: Sendable, Equatable {
     /// The step timers, ordered by step position.
     public let timers: [TimerRecord]
 
+    /// A session from its fields and its timers.
     public init(
         recipeId: String,
         servings: Int,

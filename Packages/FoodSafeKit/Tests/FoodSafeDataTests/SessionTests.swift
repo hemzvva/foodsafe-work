@@ -7,6 +7,25 @@ import Testing
 @MainActor
 @Suite("Data: sessions and timers")
 struct SessionTests {
+    @Test("I-16 session reports a malformed swaps text instead of reading empty swaps")
+    func malformedSwapsRead() throws {
+        let sink = RecordingSink()
+        let store = try makeStore(sink: sink)
+        store.testContext.insert(StoredSession(
+            recipeId: "tomato-pasta",
+            servings: 2,
+            currentStep: 1,
+            swapsText: "a=b;a=c",
+            startedAt: 0,
+            touchedAt: 0
+        ))
+        try store.testContext.save()
+
+        #expect(try store.session() == nil)
+        let details = sink.events.filter { $0.code == .stateInvalid }.map(\.detail)
+        #expect(details == ["session"])
+    }
+
     @Test("I-16 startSession stores step 1 with no timer, and refuses a second one")
     func start() throws {
         let store = try makeStore()

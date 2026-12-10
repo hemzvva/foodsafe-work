@@ -25,6 +25,7 @@ Status: open | settled | owner-needed
 | Q-06 | T-00 | The last uploaded build number in the release check | settled |
 | Q-07 | T-11 | The data layer's open corners | settled |
 | Q-08 | T-01 | The design system's open corners | settled |
+| Q-09 | T-11 | A bad alarm id is repaired, not deleted | settled |
 
 ### Q-01 T-02, T-16 A backup for a missed system alarm
 Question or challenge: D-X-83 makes the system alarm the only alert of a timer. Developers report late, silent and lost AlarmKit alarms on iOS 26.0 to 27.0 that Apple has not said it fixed (`03-ENGINEERING/COOKING-TIMERS-AND-ALARMS.md` §7.1). A timer that does not ring is the one failure a cooking app cannot blame on the person. The alternative: also schedule a time-sensitive local notification at `endsAt` for each running timer, with the identifier `timer-` and the step position, removed when the timer is removed or when the app is open at zero.
@@ -80,4 +81,18 @@ Question or challenge: the design system met places where the kit is silent. The
 Chose: the pressed button moves down 1 pt and darkens by brightness −0.05, with no new colour; the `Haptics` protocol, `NoHaptics` and its environment key live in Features for now, and T-02 implements or moves them; the art loader reports the missing id and leaves the event to T-02, which adds the sink and one `StateCheck` case; the badge takes an explicit variant and no mapping is invented; Copy holds only the shared strings, and the zone and category names wait for the Core card that owns them.
 Why: each choice keeps the build green and writes no rule twice; the deferred ones need a type or a token that their own card owns.
 Would change if: a screenshot shows the pressed state too subtle, or T-02 decides a different home for the haptics seam.
+Status: settled
+
+### Q-09 T-11 A bad alarm id is repaired, not deleted
+Question or challenge: DATA-MODEL §7 said a timer that breaks I-17 is deleted, and I-17 includes the shape of `alarmId`. One malformed id would therefore throw away a running timer (and its alarm would be left to the next plan): data deleted for a reason that an update can fix, which D-X-73 forbids.
+Chose: the check clears a bad `alarmId` and keeps the timer, reported once as `timer`; bad times, a step outside the recipe or a duplicate step still delete it. The row of §7 now says so (Routine U).
+Why: the alarm id is a cache of a system object, not the person's data; the next alarm plan cancels the alarm it named. The timer's times are what cannot be repaired.
+Would change if: a later card shows that a timer with a cleared id cannot be rescheduled cleanly.
+Status: settled
+
+### Q-10 T-11 The outcome id is unique within a month only
+Question or challenge: I-15 says no other outcome has an id, but the store reads one month at a time and cannot see another month without loading it. Undo (`restore`) deletes every outcome with the id, so it would remove the other month's event as well.
+Chose: `outcomes(inMonthOf:)` leaves out both records when the id repeats within the month; a duplicate across months can remain, and the code comment says that a `fetchCount` with an id predicate could see it without loading the models.
+Why: loading another month to check one id costs more than the duplicate costs (one wrong count in the tally), and the id is a UUID that repeats only after a data defect.
+Would change if: the owner meets a wrong tally, or a later card reads outcomes across months.
 Status: settled

@@ -9,6 +9,7 @@ public struct TimerRecord: Sendable, Equatable {
     /// The system alarm that rings at the end, or nil until it is scheduled.
     public let alarmId: String?
 
+    /// A timer from its step, its times and its alarm.
     public init(stepPosition: Int, times: TimerTimes, alarmId: String?) {
         self.stepPosition = stepPosition
         self.times = times

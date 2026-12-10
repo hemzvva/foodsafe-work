@@ -15,8 +15,11 @@ extension KitchenStore {
         var result: [TallyEvent] = []
         var hasInvalid = false
         for outcome in outcomes {
-            // I-15's uniqueness is checked within the month read; a duplicate
-            // in another month cannot be seen without loading it.
+            // I-15's uniqueness is checked within the month read. A duplicate in
+            // another month could be seen without loading the models by a
+            // fetchCount with an id predicate; Undo (`restore`) deletes every
+            // outcome with the id, so it would remove the other month's outcome
+            // too.
             guard StoredChecks.outcomeIsValid(outcome), perId[outcome.id, default: 0] == 1,
                   let value = Outcome(rawValue: outcome.outcomeRaw)
             else {

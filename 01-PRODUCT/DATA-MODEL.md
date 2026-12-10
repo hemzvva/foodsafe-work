@@ -239,7 +239,7 @@ An operation that is called with a state that the screens never produce (a step 
 | `row` | a row breaks I-11, I-12 or I-13; or two rows share an id | Leaves the row out of `stock()` (both rows, for a shared id). The record stays in the store: the person's data is never deleted for a reason that an update could fix (D-X-73). `rowCount()` still counts it. |
 | `event` | an outcome breaks I-15 | Leaves it out of the tally and keeps it. |
 | `session` | the session breaks I-16, or more than one session is stored | Deletes every session and every timer. The stock is untouched. |
-| `timer` | a timer breaks I-17 | Deletes that timer. |
+| `timer` | a timer breaks I-17 | Clears a bad `alarmId` and keeps the timer: the alarm is cancelled by the next plan, and the person's timer is not thrown away for a value that an update can fix (D-X-73). Bad times, a step outside the recipe or a duplicate step delete that timer. |
 | `settings` | more than one settings record | Keeps the one with the highest `revision`, deletes the others. A store with none is the first launch: the record is made with its defaults and nothing is reported. A record that breaks I-18 is replaced by its defaults, keeping the flags. |
 | `saved` | a saved record breaks I-18, or a recipe has two | Deletes the broken record and the extra ones. |
 

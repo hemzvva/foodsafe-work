@@ -9,6 +9,7 @@ public struct SettingsRecord: Sendable, Equatable {
     /// Whether S-14 was answered.
     public let starterDone: Bool
 
+    /// A settings value from its four fields.
     public init(reminderEnabled: Bool, reminderMinute: Int, welcomeDone: Bool, starterDone: Bool) {
         self.reminderEnabled = reminderEnabled
         self.reminderMinute = reminderMinute

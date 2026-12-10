@@ -145,20 +145,40 @@ struct CheckTests {
         #expect(try store.session() != nil)
     }
 
-    @Test("I-17 timer: a bad alarm id is cleared and the timer is kept")
+    @Test("I-17 timer: a bad alarm id is cleared by a real commit and the timer is kept")
     func badAlarmId() throws {
         let sink = RecordingSink()
-        let store = try makeStore(sink: sink)
+        let box = StoreBox()
+        let store = try makeStore(sink: sink, box: box)
         try store.startSession(recipeId: "tomato-pasta", servings: 2, swaps: [:], now: 0)
         let timer = StoredTimer(stepPosition: 1, startedAt: 0, duration: 60, endsAt: 60, alarmId: "Not-A-UUID")
         store.testContext.insert(timer)
         try store.testContext.save()
+        let before = box.commitCount
 
         try store.runCheck()
+        #expect(box.commitCount == before + 1)
         #expect(timer.alarmId == nil)
         #expect(try store.testContext.fetchCount(FetchDescriptor<StoredTimer>()) == 1)
         let details = sink.events.filter { $0.code == .stateInvalid }.map(\.detail)
         #expect(details == ["timer"])
+    }
+
+    @Test("I-17 timer: a valid alarm id survives the check with no event and no commit")
+    func validAlarmId() throws {
+        let sink = RecordingSink()
+        let box = StoreBox()
+        let store = try makeStore(sink: sink, box: box)
+        try store.startSession(recipeId: "tomato-pasta", servings: 2, swaps: [:], now: 0)
+        _ = try store.startTimer(step: 1, seconds: 60, now: 0)
+        let alarmId = testUUID(3)
+        try store.setAlarmId(step: 1, alarmId)
+        let before = box.commitCount
+
+        try store.runCheck()
+        #expect(box.commitCount == before)
+        #expect(try store.session()?.timers.first?.alarmId == alarmId)
+        #expect(sink.events.filter { $0.code == .stateInvalid }.isEmpty)
     }
 
     @Test("I-17 timer: a repeated step deletes both timers")
