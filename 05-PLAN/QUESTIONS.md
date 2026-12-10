@@ -23,6 +23,7 @@ Status: open | settled | owner-needed
 | Q-04 | T-00 | Fonts: a folder reference or a flat group | open |
 | Q-05 | T-00 | The bundle id before the owner's variable exists | settled |
 | Q-06 | T-00 | The last uploaded build number in the release check | settled |
+| Q-07 | T-11 | The data layer's open corners | settled |
 
 ### Q-01 T-02, T-16 A backup for a missed system alarm
 Question or challenge: D-X-83 makes the system alarm the only alert of a timer. Developers report late, silent and lost AlarmKit alarms on iOS 26.0 to 27.0 that Apple has not said it fixed (`03-ENGINEERING/COOKING-TIMERS-AND-ALARMS.md` §7.1). A timer that does not ring is the one failure a cooking app cannot blame on the person. The alternative: also schedule a time-sensitive local notification at `endsAt` for each running timer, with the identifier `timer-` and the step position, removed when the timer is removed or when the app is open at zero.
@@ -64,4 +65,11 @@ Question or challenge: BUILD-ENVIRONMENT §7 check 6 wants a build number higher
 Chose: `release_check.sh` compares with `LAST_UPLOADED_BUILD` when the release job provides it, and otherwise only checks that both numbers are present and positive.
 Why: the upload itself refuses a reused build number, so the check is a fast warning, not the only guard; adding an App Store Connect query would be a rule the kit does not decide.
 Would change if: the owner's upload history becomes available to the workflow, for example as a repository variable.
+Status: settled
+
+### Q-07 T-11 The data layer's open corners
+Question or challenge: DATA-MODEL leaves six corners to a call. (1) The repairs of the check on open are writes that can fail, but §6 lists only `cannotOpen` for `open`. (2) `restore` refuses a duplicate row id without naming an `invalid` word. (3) `removeTimer(step:)` says "nothing when the step has none" without saying whether the session is touched. (4) `update` or `remove` on a stored row that already breaks an invariant is not described, and D-X-73 forbids deleting data that an update could fix. (5) No operation refuses an out-of-range instant or a non-finite `now`, because the `invalid` words have no time word. (6) `settings()` before a record exists is not described.
+Chose: (1) a failed repair save rolls back and throws `WriteError.saveFailed` with the `store.save.fail` event, like every other write; (2) `invalid("row")`; (3) no touch and no commit; (4) `remove` refuses with `invalid("row")` and deletes nothing, `update` rolls back and throws `invalid("row")` only when the result still cannot be read; (5) such a record is left to the check on the next open; (6) the defaults; after `open` the record always exists.
+Why: one write discipline for every write is simpler than an exception for repairs, and refusing keeps the promise that the app never silently destroys a row it cannot read. The rest are the quietest behaviour that keeps the store consistent.
+Would change if: the owner or a later card wants a visible repair, a touched session on a missing timer, or a time-range error.
 Status: settled
