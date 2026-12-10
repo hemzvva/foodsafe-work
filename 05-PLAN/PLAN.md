@@ -51,10 +51,10 @@ Values: `not started`, `in progress`, `done`, `done-with-gaps` (say which in the
 |---|---|---|---|
 | T-00 | skeleton and CI | done | CI run 48395751980 on `fork/t00-skeleton` (PR #1): `checks`, `build-test` and `ui-tests` green; `swift test` of Core on the host; `check_banned_api_selftest` OK; `release_check.sh` fails on the first empty variable |
 | T-09 | core foundation | done | CI run 48409231887 on `fork/t09-core`: `checks` and `build-test` green (36 Core tests, every T-09 vector); the UI job timed out on the simulator launch and is fixed by booting it first |
-| T-10 | core substitution and cooking | not started | |
-| T-10b | core timers and alarm plan | not started | |
-| T-10c | core report and log | not started | |
-| T-11 | data layer | not started | |
+| T-10 | core substitution and cooking | done | CI run 48424794109 on `main`: `checks`, `build-test` and `ui-tests` green; every B-08, B-09, B-10, B-16, B-21 and B-23 vector passes |
+| T-10b | core timers and alarm plan | done | CI run 48424794109 on `main`: every B-22 vector, all 27 alarm-plan cases, passes |
+| T-10c | core report and log | done | CI run 48424794109 on `main`: every B-25 and B-26 vector passes |
+| T-11 | data layer | in progress | the code and 60 Data tests are committed; the first CI run crashed on the simulator and is being fixed |
 | T-01 | design system | not started | |
 | T-02 | services | not started | |
 | T-12 | shell, launch, first run | not started | |
