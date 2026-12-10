@@ -41,6 +41,7 @@ The check is `tools/check_banned_api.sh` (written in T-00): it runs these patter
 | X-13 | `nonisolated\(unsafe\)\|@preconcurrency` | all Swift | A warning is fixed, not hidden. |
 | X-14 | `\.localizedCompare\|\.localizedStandardCompare` | Core | Orders are scalar orders (C-7). |
 | X-15 | `print\(\|NSLog\(\|os_log\(\|Logger\(` | `Sources/**` | The event log is the only log (FIELD-QUALITY §4). |
+| X-16 | a literal colour (`Color(red:`, `Color.white`, `#colorLiteral`, `UIColor(`, `NSColor(`), a literal font (`Font.custom(`, `.font(.system(`, one of the five font names), `Image(systemName:`, or a literal size (`.padding(12)`, `.frame(width: 12)`, `.cornerRadius(8)`, `.offset(x: 8)`, `spacing: 8`, `minimum: 8`, `lineWidth: 2`) | `FoodSafeFeatures/**`, except the token files `Design/Tokens/Palette.swift`, `Design/Type/FSTextRole.swift` and `Design/Type/FSFace.swift` | A view or component names no literal colour, size or font: they come from the design tokens (ARCHITECTURE §6). |
 
 A test file is out of scope of X-06 and X-15 only. The script's own test feeds it a file with each pattern and checks that each is found.
 

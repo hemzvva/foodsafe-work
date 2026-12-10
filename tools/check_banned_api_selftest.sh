@@ -69,6 +69,15 @@ let e = 1.5.formatted()
 print("x")
 SWIFT
 
+# The X-16 patterns (T-01): literal colours, fonts and sizes in a view.
+cat > "$features/Literals.swift" <<'SWIFT'
+import SwiftUI
+let a = Color(red: 1, green: 0, blue: 0)
+let b = Font.custom("Kalam-Bold", size: 18)
+let c = Text("x").padding(12)
+let d = Image(systemName: "plus")
+SWIFT
+
 # A test file: X-06 and X-15 are out of scope, the others are not.
 cat > "$tests/CoreTests.swift" <<'SWIFT'
 func test() throws {
@@ -96,7 +105,7 @@ SWIFT
 out="$("$checker" "$dirty" 2>&1 || true)"
 status=0
 
-for id in X-01 X-02 X-03 X-04 X-05 X-06 X-07 X-08 X-09 X-10 X-11 X-12 X-13 X-14 X-15; do
+for id in X-01 X-02 X-03 X-04 X-05 X-06 X-07 X-08 X-09 X-10 X-11 X-12 X-13 X-14 X-15 X-16; do
     if ! grep -q "^$id " <<< "$out"; then
         echo "selftest: $id was not found"
         status=1

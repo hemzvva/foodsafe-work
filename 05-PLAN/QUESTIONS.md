@@ -24,6 +24,7 @@ Status: open | settled | owner-needed
 | Q-05 | T-00 | The bundle id before the owner's variable exists | settled |
 | Q-06 | T-00 | The last uploaded build number in the release check | settled |
 | Q-07 | T-11 | The data layer's open corners | settled |
+| Q-08 | T-01 | The design system's open corners | settled |
 
 ### Q-01 T-02, T-16 A backup for a missed system alarm
 Question or challenge: D-X-83 makes the system alarm the only alert of a timer. Developers report late, silent and lost AlarmKit alarms on iOS 26.0 to 27.0 that Apple has not said it fixed (`03-ENGINEERING/COOKING-TIMERS-AND-ALARMS.md` §7.1). A timer that does not ring is the one failure a cooking app cannot blame on the person. The alternative: also schedule a time-sensitive local notification at `endsAt` for each running timer, with the identifier `timer-` and the step position, removed when the timer is removed or when the app is open at zero.
@@ -72,4 +73,11 @@ Question or challenge: DATA-MODEL leaves six corners to a call. (1) The repairs 
 Chose: (1) a failed repair save rolls back and throws `WriteError.saveFailed` with the `store.save.fail` event, like every other write; (2) `invalid("row")`; (3) no touch and no commit; (4) `remove` refuses with `invalid("row")` and deletes nothing, `update` rolls back and throws `invalid("row")` only when the result still cannot be read; (5) such a record is left to the check on the next open; (6) the defaults; after `open` the record always exists.
 Why: one write discipline for every write is simpler than an exception for repairs, and refusing keeps the promise that the app never silently destroys a row it cannot read. The rest are the quietest behaviour that keeps the store consistent.
 Would change if: the owner or a later card wants a visible repair, a touched session on a missing timer, or a time-range error.
+Status: settled
+
+### Q-08 T-01 The design system's open corners
+Question or challenge: the design system met places where the kit is silent. The pressed primary button has no darker colour in `tokens.json`, though DESIGN-SYSTEM §3 asks for one. The `Haptics` seam is named in ARCHITECTURE §4 as a Services type, but T-01 must compile before T-02. A missing art id must write `state.invalid` (T-01 step 3), but `StateCheck` has no art case and the log sink is T-02. The stock badge has no documented colour variant for Low Stock and Almost Empty, and Core has no display names for zones and categories.
+Chose: the pressed button moves down 1 pt and darkens by brightness −0.05, with no new colour; the `Haptics` protocol, `NoHaptics` and its environment key live in Features for now, and T-02 implements or moves them; the art loader reports the missing id and leaves the event to T-02, which adds the sink and one `StateCheck` case; the badge takes an explicit variant and no mapping is invented; Copy holds only the shared strings, and the zone and category names wait for the Core card that owns them.
+Why: each choice keeps the build green and writes no rule twice; the deferred ones need a type or a token that their own card owns.
+Would change if: a screenshot shows the pressed state too subtle, or T-02 decides a different home for the haptics seam.
 Status: settled

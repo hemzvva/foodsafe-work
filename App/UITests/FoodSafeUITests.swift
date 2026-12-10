@@ -13,4 +13,16 @@ final class FoodSafeUITests: XCTestCase {
         shot.lifetime = .keepAlways
         add(shot)
     }
+
+    @MainActor
+    func testDesignGallery() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-FoodSafeGallery"]
+        app.launch()
+        XCTAssertTrue(app.switches["Tilt"].waitForExistence(timeout: 10))
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Design gallery"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
 }

@@ -78,4 +78,15 @@ check X-13   'nonisolated\(unsafe\)|@preconcurrency'                all
 check X-14   '\.localizedCompare|\.localizedStandardCompare'       core
 check X-15   'print\(|NSLog|os_log|Logger\('                        sources
 
+# X-16 (T-01): a view or component names no literal colour, size or font.
+# The token tables are the only places that may: Palette.swift holds the
+# colours, FSFace.swift the PostScript names and FSTextRole.swift the one
+# Font.custom call of the app. A bare 0 is a spacing or an offset of nothing
+# and is allowed.
+check X-16   'Color\((red|white|hue|\.sRGB)|Color\.(clear|black|white|red|blue|green|yellow|orange|pink|purple|gray|primary|secondary)|#colorLiteral|UIColor\(|NSColor\(' features Palette.swift
+check X-16   'Font\.custom\('                                        features FSTextRole.swift
+check X-16   '\.font\(\.system\(|Image\(systemName:'                  features
+check X-16   '"(PatrickHand-Regular|CaveatBrush-Regular|Kalam-Light|Kalam-Regular|Kalam-Bold)"' features FSFace.swift
+check X-16   '\.padding\([1-9]|\.frame\([^)]*(width|height|minWidth|minHeight|maxWidth|maxHeight|idealWidth|idealHeight): *[1-9]|\.cornerRadius\([1-9]|\.offset\([^)]*: *[1-9]|spacing: *[1-9]|minimum: *[1-9]|lineWidth: *[1-9]' features
+
 exit "$found"
