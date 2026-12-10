@@ -1,13 +1,19 @@
 /// The cooking in progress with its timers, as Data returns it
 /// (DATA-MODEL §3).
 public struct SessionRecord: Sendable, Equatable {
+    /// The recipe being cooked.
     public let recipeId: String
+    /// The servings chosen.
     public let servings: Int
+    /// The step shown, from 1.
     public let currentStep: Int
+    /// The chosen swaps, ingredient id to member id.
     public let swaps: [String: String]
+    /// When the session started, in epoch seconds.
     public let startedAt: Double
+    /// When it was last touched, in epoch seconds (B-22).
     public let touchedAt: Double
-    /// Ordered by step position.
+    /// The step timers, ordered by step position.
     public let timers: [TimerRecord]
 
     public init(

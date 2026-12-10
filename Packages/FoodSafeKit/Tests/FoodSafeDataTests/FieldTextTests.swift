@@ -3,12 +3,12 @@ import Testing
 
 @Suite("Data: text cleaning")
 struct FieldTextTests {
-    @Test("T-11 control scalars become spaces and the ends are trimmed")
+    @Test("I-11 control scalars become spaces and the ends are trimmed")
     func controls() {
         #expect(FieldText.clean(" a\tb\nc\u{7F}d ", max: 100) == "a b c d")
     }
 
-    @Test("T-11 clean is idempotent")
+    @Test("I-11 clean is idempotent")
     func idempotent() {
         let samples = ["  a  b  ", "🍅🍅", "a\u{0}b", "", "   ", "é👨‍👩‍👧‍👦"]
         for sample in samples {
@@ -17,7 +17,7 @@ struct FieldTextTests {
         }
     }
 
-    @Test("T-11 clean keeps whole characters and never cuts an emoji")
+    @Test("I-11 clean keeps whole characters and never cuts an emoji")
     func wholeCharacters() {
         let family = "👨‍👩‍👧‍👦"
         #expect(family.unicodeScalars.count > 1)
@@ -26,7 +26,7 @@ struct FieldTextTests {
         #expect(FieldText.clean("🍅", max: 1) == "🍅")
     }
 
-    @Test("T-11 a cut can leave a trailing space, and it is trimmed")
+    @Test("I-11 a cut can leave a trailing space, and it is trimmed")
     func trailingSpace() {
         #expect(FieldText.clean("abc ", max: 3) == "abc")
         #expect(FieldText.clean("ab c", max: 3) == "ab")

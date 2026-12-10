@@ -23,14 +23,14 @@ struct CheckTests {
         )
     }
 
-    @Test("T-11 a healthy store sends nothing")
+    @Test("I-11 to I-18 a healthy store sends nothing")
     func healthy() throws {
         let sink = RecordingSink()
         _ = try makeStore(sink: sink)
         #expect(sink.events.isEmpty)
     }
 
-    @Test("T-11 row: one report however many rows fail, the rows are kept, and stock leaves them out")
+    @Test("I-11 row: one report however many rows fail, the rows are kept, and stock leaves them out")
     func rowCheck() throws {
         let sink = RecordingSink()
         let store = try makeStore(sink: sink)
@@ -48,7 +48,7 @@ struct CheckTests {
         #expect(sink.count(of: .stateInvalid) == 1)
     }
 
-    @Test("T-11 row: two rows with one id are both left out")
+    @Test("I-11 row: two rows with one id are both left out")
     func duplicateRow() throws {
         let store = try makeStore()
         let first = try store.add(draft(name: "One"), at: 0)
@@ -69,7 +69,7 @@ struct CheckTests {
         #expect(try store.stock().isEmpty)
     }
 
-    @Test("T-11 session: a broken session deletes every session and timer")
+    @Test("I-16 session: a broken session deletes every session and timer")
     func sessionCheck() throws {
         let sink = RecordingSink()
         let store = try makeStore(sink: sink)
@@ -90,7 +90,7 @@ struct CheckTests {
         #expect(try store.testContext.fetchCount(FetchDescriptor<StoredTimer>()) == 0)
     }
 
-    @Test("T-11 session: a repeated swap ingredient fails I-16")
+    @Test("I-16 session: a repeated swap ingredient fails I-16")
     func badSwaps() throws {
         let sink = RecordingSink()
         let store = try makeStore(sink: sink)
@@ -109,7 +109,7 @@ struct CheckTests {
         #expect(try store.session() == nil)
     }
 
-    @Test("T-11 session: two stored sessions are both deleted")
+    @Test("I-16 session: two stored sessions are both deleted")
     func twoSessions() throws {
         let sink = RecordingSink()
         let store = try makeStore(sink: sink)
@@ -131,7 +131,7 @@ struct CheckTests {
         #expect(try store.testContext.fetchCount(FetchDescriptor<StoredSession>()) == 0)
     }
 
-    @Test("T-11 timer: a broken timer is deleted, and a timer without a session too")
+    @Test("I-17 timer: a broken timer is deleted, and a timer without a session too")
     func timerCheck() throws {
         let sink = RecordingSink()
         let store = try makeStore(sink: sink)
@@ -145,7 +145,23 @@ struct CheckTests {
         #expect(try store.session() != nil)
     }
 
-    @Test("T-11 timer: a repeated step deletes both timers")
+    @Test("I-17 timer: a bad alarm id is cleared and the timer is kept")
+    func badAlarmId() throws {
+        let sink = RecordingSink()
+        let store = try makeStore(sink: sink)
+        try store.startSession(recipeId: "tomato-pasta", servings: 2, swaps: [:], now: 0)
+        let timer = StoredTimer(stepPosition: 1, startedAt: 0, duration: 60, endsAt: 60, alarmId: "Not-A-UUID")
+        store.testContext.insert(timer)
+        try store.testContext.save()
+
+        try store.runCheck()
+        #expect(timer.alarmId == nil)
+        #expect(try store.testContext.fetchCount(FetchDescriptor<StoredTimer>()) == 1)
+        let details = sink.events.filter { $0.code == .stateInvalid }.map(\.detail)
+        #expect(details == ["timer"])
+    }
+
+    @Test("I-17 timer: a repeated step deletes both timers")
     func repeatedStep() throws {
         let store = try makeStore()
         try store.startSession(recipeId: "tomato-pasta", servings: 2, swaps: [:], now: 0)
@@ -158,7 +174,7 @@ struct CheckTests {
         #expect(try store.testContext.fetchCount(FetchDescriptor<StoredTimer>()) == 0)
     }
 
-    @Test("T-11 settings: the highest revision is kept and the others deleted")
+    @Test("I-18 settings: the highest revision is kept and the others deleted")
     func duplicateSettings() throws {
         let sink = RecordingSink()
         let store = try makeStore(sink: sink)
@@ -180,7 +196,7 @@ struct CheckTests {
         #expect(all.first?.revision == 9)
     }
 
-    @Test("T-11 settings: a broken record is replaced by its defaults, keeping the flags")
+    @Test("I-18 settings: a broken record is replaced by its defaults, keeping the flags")
     func brokenSettings() throws {
         let sink = RecordingSink()
         let store = try makeStore(sink: sink)
@@ -200,7 +216,7 @@ struct CheckTests {
         #expect(record.reminderEnabled)
     }
 
-    @Test("T-11 settings: an empty store is the first launch and nothing is reported")
+    @Test("I-18 settings: an empty store is the first launch and nothing is reported")
     func noSettings() throws {
         let sink = RecordingSink()
         let store = try makeStore(sink: sink)
@@ -214,7 +230,7 @@ struct CheckTests {
         #expect(try store.testContext.fetchCount(FetchDescriptor<StoredSettings>()) == 1)
     }
 
-    @Test("T-11 saved: a broken record and a repeated recipe are deleted")
+    @Test("I-18 saved: a broken record and a repeated recipe are deleted")
     func savedCheck() throws {
         let sink = RecordingSink()
         let store = try makeStore(sink: sink)

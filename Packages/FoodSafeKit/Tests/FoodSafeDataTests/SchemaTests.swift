@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Data: the schema")
 struct SchemaTests {
-    @Test("T-11 the schema lists the six records and the plan has no stage")
+    @Test("I-11 to I-18 the schema lists the six records and the plan has no stage")
     func schemaShape() {
         let expected: [any PersistentModel.Type] = [
             StoredRow.self, StoredOutcome.self, StoredSession.self,

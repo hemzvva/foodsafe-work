@@ -57,13 +57,19 @@ extension KitchenStore {
         var stepCounts: [Int: Int] = [:]
         for timer in timers { stepCounts[timer.stepPosition, default: 0] += 1 }
         var badTimers = Set<ObjectIdentifier>()
+        var repairedAlarm = false
         for timer in timers {
             let isDuplicate = stepCounts[timer.stepPosition, default: 0] > 1
-            if isDuplicate || !StoredChecks.timerIsValid(timer, stepCount: recipe.steps.count) {
+            if isDuplicate || !StoredChecks.timerTimesAreValid(timer, stepCount: recipe.steps.count) {
                 badTimers.insert(ObjectIdentifier(timer))
+            } else if !StoredChecks.isAlarmIdValid(timer.alarmId) {
+                // The least destructive repair: the timer is good, only its
+                // alarm id is not (I-17, D-X-73).
+                timer.alarmId = nil
+                repairedAlarm = true
             }
         }
-        guard !badTimers.isEmpty else { return }
+        guard !badTimers.isEmpty || repairedAlarm else { return }
         reportOnce(.timer)
         for timer in timers where badTimers.contains(ObjectIdentifier(timer)) {
             context.delete(timer)
@@ -74,13 +80,7 @@ extension KitchenStore {
     private func checkSettings() throws {
         let all = try fetch(FetchDescriptor<FoodSafeSchemaV1.StoredSettings>())
         guard let kept = all.max(by: { $0.revision < $1.revision }) else {
-            context.insert(FoodSafeSchemaV1.StoredSettings(
-                reminderEnabled: false,
-                reminderMinute: Policy.defaultReminderMinute,
-                welcomeDone: false,
-                starterDone: false,
-                revision: 0
-            ))
+            context.insert(KitchenStore.freshSettings())
             try commitChanges("settings")
             return
         }

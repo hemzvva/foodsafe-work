@@ -90,12 +90,13 @@ func makeStore(
     content: ContentBundle = TestContent.standard,
     sink: RecordingSink = RecordingSink(),
     box: StoreBox = StoreBox(),
+    makeId: (() -> String)? = nil,
     container: ModelContainer? = nil
 ) throws -> KitchenStore {
     try KitchenStore.open(
         content: content,
         sink: { code, detail in sink.record(code, detail) },
-        makeId: { box.makeId() },
+        makeId: makeId ?? { box.makeId() },
         commit: { context in
             if box.failCommit { throw NSError(domain: "test", code: 42) }
             try context.save()

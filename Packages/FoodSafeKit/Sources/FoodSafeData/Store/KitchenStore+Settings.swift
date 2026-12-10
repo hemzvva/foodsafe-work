@@ -5,9 +5,35 @@ import SwiftData
 
 /// The settings and saved-recipe operations of DATA-MODEL §6.
 extension KitchenStore {
-    /// The one settings record.
+    /// The settings of a new install (DATA-MODEL §3), built once.
+    static var defaultSettings: SettingsRecord {
+        SettingsRecord(
+            reminderEnabled: false,
+            reminderMinute: Policy.defaultReminderMinute,
+            welcomeDone: false,
+            starterDone: false
+        )
+    }
+
+    /// The stored record of a new install.
+    static func freshSettings() -> StoredSettings {
+        let defaults = defaultSettings
+        return StoredSettings(
+            reminderEnabled: defaults.reminderEnabled,
+            reminderMinute: defaults.reminderMinute,
+            welcomeDone: defaults.welcomeDone,
+            starterDone: defaults.starterDone,
+            revision: 0
+        )
+    }
+
+    /// The one settings record. A read never writes: a store with none (which
+    /// `open` never leaves) reads as the defaults.
     public func settings() throws -> SettingsRecord {
-        let stored = try currentSettings()
+        let all = try fetch(FetchDescriptor<StoredSettings>())
+        guard let stored = all.max(by: { $0.revision < $1.revision }) else {
+            return KitchenStore.defaultSettings
+        }
         return SettingsRecord(
             reminderEnabled: stored.reminderEnabled,
             reminderMinute: stored.reminderMinute,
@@ -19,7 +45,7 @@ extension KitchenStore {
     /// Stores both values (the minute must be 0 to 1439) and raises the
     /// revision.
     public func setReminder(enabled: Bool, minute: Int) throws {
-        guard (0...1439).contains(minute) else { throw WriteError.invalid("minute") }
+        guard (0...1439).contains(minute) else { throw invalid("minute", check: .settings) }
         let stored = try currentSettings()
         stored.reminderEnabled = enabled
         stored.reminderMinute = minute
@@ -42,7 +68,7 @@ extension KitchenStore {
 
     /// Adds or removes the record of one saved recipe.
     public func setSaved(_ recipeId: String, _ isSaved: Bool, at: Int) throws {
-        guard StoredChecks.isContentId(recipeId) else { throw WriteError.invalid("recipe") }
+        guard StoredChecks.isContentId(recipeId) else { throw invalid("recipe", check: .saved) }
         let descriptor = FetchDescriptor<StoredSaved>(predicate: #Predicate { $0.recipeId == recipeId })
         let records = try fetch(descriptor)
         if isSaved {
@@ -57,13 +83,7 @@ extension KitchenStore {
     func currentSettings() throws -> StoredSettings {
         let all = try fetch(FetchDescriptor<StoredSettings>())
         if let kept = all.max(by: { $0.revision < $1.revision }) { return kept }
-        let fresh = StoredSettings(
-            reminderEnabled: false,
-            reminderMinute: Policy.defaultReminderMinute,
-            welcomeDone: false,
-            starterDone: false,
-            revision: 0
-        )
+        let fresh = KitchenStore.freshSettings()
         context.insert(fresh)
         return fresh
     }

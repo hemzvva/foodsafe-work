@@ -1,0 +1,9 @@
+{
+  "appliedSwaps": [],
+  "currentStep": 1,
+  "id": "SS1",
+  "note": "Opened from Start Cooking at the fixed test date; step 2 has timerSeconds 480; 7 steps.",
+  "recipeId": "tomato-pasta",
+  "servings": 3,
+  "stepTimers": []
+}

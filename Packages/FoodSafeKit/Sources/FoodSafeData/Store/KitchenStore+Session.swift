@@ -29,8 +29,15 @@ extension KitchenStore {
     /// Stores a session at step 1, with no timer.
     public func startSession(recipeId: String, servings: Int, swaps: [String: String], now: Double) throws {
         guard try fetch(FetchDescriptor<StoredSession>()).isEmpty else { throw WriteError.sessionExists }
-        guard content.recipe(recipeId) != nil else { throw WriteError.invalid("recipe") }
-        guard (1...StoreLimits.maxServings).contains(servings) else { throw WriteError.invalid("servings") }
+        guard content.recipe(recipeId) != nil else { throw invalid("recipe", check: .session) }
+        guard (1...StoreLimits.maxServings).contains(servings) else {
+            throw invalid("servings", check: .session)
+        }
+        for (ingredientId, memberId) in swaps {
+            guard StoredChecks.isContentId(ingredientId), StoredChecks.isContentId(memberId) else {
+                throw invalid("recipe", check: .session)
+            }
+        }
         for timer in try fetch(FetchDescriptor<StoredTimer>()) { context.delete(timer) }
         context.insert(StoredSession(
             recipeId: recipeId,
@@ -47,8 +54,8 @@ extension KitchenStore {
     /// Sets the current step and touches the session.
     public func setStep(_ step: Int, now: Double) throws {
         guard let session = try currentSession() else { throw WriteError.notFound }
-        guard let recipe = content.recipe(session.recipeId) else { throw WriteError.invalid("recipe") }
-        guard (1...recipe.steps.count).contains(step) else { throw WriteError.invalid("step") }
+        guard let recipe = content.recipe(session.recipeId) else { throw invalid("recipe", check: .session) }
+        guard (1...recipe.steps.count).contains(step) else { throw invalid("step", check: .session) }
         session.currentStep = step
         session.touchedAt = now
         try commitChanges("session")
@@ -58,9 +65,9 @@ extension KitchenStore {
     /// the session.
     public func startTimer(step: Int, seconds: Int, now: Double) throws -> TimerRecord {
         guard let session = try currentSession() else { throw WriteError.notFound }
-        guard let recipe = content.recipe(session.recipeId) else { throw WriteError.invalid("recipe") }
-        guard (1...recipe.steps.count).contains(step) else { throw WriteError.invalid("step") }
-        guard seconds >= 1 else { throw WriteError.invalid("seconds") }
+        guard let recipe = content.recipe(session.recipeId) else { throw invalid("recipe", check: .session) }
+        guard (1...recipe.steps.count).contains(step) else { throw invalid("step", check: .session) }
+        guard seconds >= 1 else { throw invalid("seconds", check: .timer) }
         let times = Timers.start(now: now, seconds: seconds)
         for old in try timers(step: step) { context.delete(old) }
         context.insert(StoredTimer(
@@ -105,12 +112,12 @@ extension KitchenStore {
         try commitChanges("timer")
     }
 
-    /// Stores the system alarm id of the step's timer, or nil after it was
-    /// cancelled.
+    /// Stores the system alarm id of the step's timer, in lower case, or nil
+    /// after it was cancelled.
     public func setAlarmId(step: Int, _ id: String?) throws {
         guard try currentSession() != nil else { throw WriteError.notFound }
         guard let timer = try timers(step: step).first else { throw WriteError.notFound }
-        timer.alarmId = id
+        timer.alarmId = id?.lowercased()
         try commitChanges("timer")
     }
 

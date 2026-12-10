@@ -15,6 +15,8 @@ public final class KitchenStore {
     public typealias EventSink = @Sendable (EventCode, String) -> Void
 
     let context: ModelContext
+    /// The store keeps its container alive: the context alone does not.
+    let container: ModelContainer
     let content: ContentBundle
     let sink: EventSink
     let makeId: () -> String
@@ -28,12 +30,14 @@ public final class KitchenStore {
 
     init(
         context: ModelContext,
+        container: ModelContainer,
         content: ContentBundle,
         sink: @escaping EventSink,
         makeId: @escaping () -> String,
         commit: @escaping (ModelContext) throws -> Void
     ) {
         self.context = context
+        self.container = container
         self.content = content
         self.sink = sink
         self.makeId = makeId
@@ -70,6 +74,7 @@ public final class KitchenStore {
         context.autosaveEnabled = false
         let store = KitchenStore(
             context: context,
+            container: container,
             content: content,
             sink: sink,
             makeId: makeId,
@@ -115,6 +120,13 @@ public final class KitchenStore {
         } catch {
             throw openFailure(error)
         }
+    }
+
+    /// Sends `state.invalid` with the check's word and returns the typed error
+    /// of an argument that the screens never produce (DATA-MODEL §6).
+    func invalid(_ word: String, check: StateCheck) -> WriteError {
+        sink(.stateInvalid, check.rawValue)
+        return .invalid(word)
     }
 
     /// One commit of a write: on failure it rolls back, sends

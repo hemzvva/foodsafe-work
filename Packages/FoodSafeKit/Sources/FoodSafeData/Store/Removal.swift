@@ -1,8 +1,9 @@
 /// What a removal did: the row as it was, and the outcome it wrote, if any
 /// (DATA-MODEL §3).
 public struct Removal: Sendable, Equatable {
+    /// The row as it was removed.
     public let record: StockRecord
-    /// nil for a delete, which writes no outcome.
+    /// The id of the outcome written, or nil for a delete.
     public let outcomeId: String?
 
     public init(record: StockRecord, outcomeId: String?) {

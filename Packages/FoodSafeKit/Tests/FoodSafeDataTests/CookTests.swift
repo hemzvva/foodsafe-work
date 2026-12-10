@@ -7,7 +7,7 @@ import Testing
 @MainActor
 @Suite("Data: a confirmed cook")
 struct CookTests {
-    @Test("T-11 a cook deletes, shrinks and writes outcomes, and ends the session")
+    @Test("B-16 a cook deletes, shrinks and writes outcomes, and ends the session")
     func applyCook() throws {
         let sink = RecordingSink()
         let store = try makeStore(sink: sink)
@@ -79,5 +79,25 @@ struct CookTests {
         #expect(try store.testContext.fetchCount(FetchDescriptor<StoredTimer>()) == 0)
         #expect(sink.count(of: .cookFinish) == 1)
         #expect(sink.events.filter { $0.code == .cookFinish }.last?.detail == "used=2")
+    }
+
+    @Test("I-15 a cook's outcome name is cleaned before it is written")
+    func cookOutcomeNameIsCleaned() throws {
+        let store = try makeStore()
+        let longName = String(repeating: "c", count: 70)
+        let event = OutcomeEvent(
+            outcome: .used,
+            source: .cook,
+            ingredientId: nil,
+            name: longName,
+            quantity: 1,
+            unit: .g,
+            zone: .pantry,
+            daysLeftAtEvent: 0
+        )
+        try store.applyCook(CookResult(rows: [], events: [event]), from: [], at: 0, today: someDay)
+        let outcome = try #require(try store.testContext.fetch(FetchDescriptor<StoredOutcome>()).first)
+        #expect(outcome.name.unicodeScalars.count == StoreLimits.maxNameScalars)
+        #expect(StoredChecks.outcomeIsValid(outcome))
     }
 }

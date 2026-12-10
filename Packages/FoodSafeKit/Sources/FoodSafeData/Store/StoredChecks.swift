@@ -7,9 +7,9 @@ import FoodSafeCore
 /// with its session).
 enum StoredChecks {
     /// I-13: 0001-01-01 ... 9999-12-31 as day numbers.
-    static let dayRange = -719_162...2_932_896
-    /// I-13: epoch seconds from 1970-01-01 to 9999-12-31.
-    static let instantRange = 0...253_402_300_799
+    static let dayRange = CalendarDay.first.dayNumber...CalendarDay.last.dayNumber
+    /// I-13: epoch seconds from 1970-01-01 to the last second of 9999-12-31.
+    static let instantRange = 0...((CalendarDay.last.dayNumber + 1) * 86_400 - 1)
     /// I-15: the widest days-left value of an outcome.
     static let daysLeftRange = -3_652_058...3_652_058
 
@@ -85,16 +85,19 @@ enum StoredChecks {
         return true
     }
 
-    /// I-17 for one timer, given the number of steps of its session's recipe.
-    static func timerIsValid(_ timer: FoodSafeSchemaV1.StoredTimer, stepCount: Int) -> Bool {
+    /// I-17 for one timer, given the number of steps of its session's recipe:
+    /// the times only, not the alarm id (which the check repairs, not deletes).
+    static func timerTimesAreValid(_ timer: FoodSafeSchemaV1.StoredTimer, stepCount: Int) -> Bool {
         guard (1...stepCount).contains(timer.stepPosition) else { return false }
         guard timer.startedAt.isFinite, timer.duration.isFinite, timer.endsAt.isFinite else { return false }
         guard timer.duration >= 1, timer.duration == timer.duration.rounded() else { return false }
-        guard abs(timer.endsAt - (timer.startedAt + timer.duration)) <= StoreLimits.timerSumTolerance else {
-            return false
-        }
-        if let alarmId = timer.alarmId, !isLowercaseUUID(alarmId) { return false }
-        return true
+        return abs(timer.endsAt - (timer.startedAt + timer.duration)) <= StoreLimits.timerSumTolerance
+    }
+
+    /// I-17: an alarm id is nil or a lower-case UUID.
+    static func isAlarmIdValid(_ id: String?) -> Bool {
+        guard let id else { return true }
+        return isLowercaseUUID(id)
     }
 
     /// I-18 for one settings record.

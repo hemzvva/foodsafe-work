@@ -7,7 +7,7 @@ import Testing
 @MainActor
 @Suite("Data: saved recipes")
 struct SavedTests {
-    @Test("T-11 saving twice leaves one record, and removing removes it")
+    @Test("I-18 saving twice leaves one record, and removing removes it")
     func saveAndRemove() throws {
         let store = try makeStore()
         try store.setSaved("tomato-pasta", true, at: 10)
@@ -20,7 +20,7 @@ struct SavedTests {
         #expect(try store.saved() == ["omelette"])
     }
 
-    @Test("T-11 a saved recipe id must have the shape of I-01")
+    @Test("I-18 a saved recipe id must have the shape of I-01")
     func badId() throws {
         let store = try makeStore()
         #expect(throws: WriteError.invalid("recipe")) {

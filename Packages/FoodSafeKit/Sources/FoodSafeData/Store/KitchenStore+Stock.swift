@@ -28,15 +28,15 @@ extension KitchenStore {
 
     /// Cleans and checks the draft, checks I-14, and adds one row.
     public func add(_ draft: RowDraft, at: Int) throws -> StockRecord {
-        let name = FieldText.clean(draft.name, max: StoreLimits.maxNameScalars)
-        let notes = FieldText.clean(draft.notes, max: StoreLimits.maxNoteScalars)
-        guard !name.isEmpty else { throw WriteError.invalid("name") }
+        let name = StoredText.name(draft.name)
+        let notes = StoredText.note(draft.notes)
+        guard !name.isEmpty else { throw invalid("name", check: .row) }
         if let ingredientId = draft.ingredientId {
-            guard content.ingredient(ingredientId) != nil else { throw WriteError.invalid("ingredient") }
+            guard content.ingredient(ingredientId) != nil else { throw invalid("ingredient", check: .row) }
         }
         guard let hundredths = DecimalSupport.scaledInt(draft.quantity, scale: 2),
               (1...StoreLimits.maxQuantityHundredths).contains(hundredths)
-        else { throw WriteError.invalid("quantity") }
+        else { throw invalid("quantity", check: .row) }
         guard try storedRowCount() < StoreLimits.maxRows else { throw WriteError.full }
 
         let id = makeId()
@@ -77,16 +77,16 @@ extension KitchenStore {
     /// the id, the ingredient and `addedAt` stay.
     public func update(id: String, _ draft: RowDraft) throws -> StockRecord {
         guard let stored = try storedRow(id: id) else { throw WriteError.notFound }
-        let notes = FieldText.clean(draft.notes, max: StoreLimits.maxNoteScalars)
+        let notes = StoredText.note(draft.notes)
         guard let hundredths = DecimalSupport.scaledInt(draft.quantity, scale: 2),
               (1...StoreLimits.maxQuantityHundredths).contains(hundredths)
-        else { throw WriteError.invalid("quantity") }
-        let cleanedName = FieldText.clean(draft.name, max: StoreLimits.maxNameScalars)
+        else { throw invalid("quantity", check: .row) }
+        let cleanedName = StoredText.name(draft.name)
         if stored.ingredientId == nil {
-            guard !cleanedName.isEmpty else { throw WriteError.invalid("name") }
+            guard !cleanedName.isEmpty else { throw invalid("name", check: .row) }
             stored.name = cleanedName
         } else {
-            stored.name = resolvedName(ingredientId: stored.ingredientId, storedName: stored.name)
+            stored.name = StoredText.name(resolvedName(ingredientId: stored.ingredientId, storedName: stored.name))
         }
         stored.quantityHundredths = hundredths
         stored.startingHundredths = max(stored.startingHundredths, hundredths)
@@ -97,7 +97,7 @@ extension KitchenStore {
         stored.isEstimate = draft.isEstimate
         guard let record = stockRecord(stored) else {
             context.rollback()
-            throw WriteError.invalid("row")
+            throw invalid("row", check: .row)
         }
         try commitChanges("update")
         return record
@@ -107,7 +107,9 @@ extension KitchenStore {
     /// the same save (B-18).
     public func remove(id: String, kind: RemovalKind, at: Int, today: CalendarDay) throws -> Removal {
         guard let stored = try storedRow(id: id) else { throw WriteError.notFound }
-        guard let record = stockRecord(stored) else { throw WriteError.invalid("row") }
+        guard StoredChecks.rowIsValid(stored), let record = stockRecord(stored) else {
+            throw invalid("row", check: .row)
+        }
         var outcomeId: String?
         switch kind {
         case .delete:
@@ -118,7 +120,7 @@ extension KitchenStore {
                 outcomeRaw: (kind == .usedUp ? Outcome.used : Outcome.thrownAway).rawValue,
                 sourceRaw: OutcomeSource.manual.rawValue,
                 ingredientId: stored.ingredientId,
-                name: record.row.name,
+                name: StoredText.name(record.row.name),
                 quantityHundredths: stored.quantityHundredths,
                 unitRaw: stored.unitRaw,
                 zoneRaw: stored.zoneRaw,
@@ -138,16 +140,16 @@ extension KitchenStore {
     /// field, and deletes the outcome that the removal holds, in one save.
     public func restore(_ removal: Removal) throws {
         guard try storedRowCount() < StoreLimits.maxRows else { throw WriteError.full }
-        guard try storedRow(id: removal.record.id) == nil else { throw WriteError.invalid("row") }
+        guard try storedRow(id: removal.record.id) == nil else { throw invalid("row", check: .row) }
         let row = removal.record.row
         guard let quantity = DecimalSupport.scaledInt(row.quantity, scale: 2),
               let starting = DecimalSupport.scaledInt(row.startingQuantity, scale: 2),
               (1...StoreLimits.maxQuantityHundredths).contains(quantity)
-        else { throw WriteError.invalid("quantity") }
+        else { throw invalid("quantity", check: .row) }
         let stored = StoredRow(
             id: row.id,
             ingredientId: row.ingredientId,
-            name: row.name,
+            name: StoredText.name(row.name),
             quantityHundredths: quantity,
             startingHundredths: max(starting, quantity),
             unitRaw: row.unit.rawValue,
@@ -155,9 +157,9 @@ extension KitchenStore {
             expiryDay: row.expiry.dayNumber,
             addedAt: row.addedAt,
             isEstimate: row.isEstimate,
-            notes: removal.record.notes
+            notes: StoredText.note(removal.record.notes)
         )
-        guard StoredChecks.rowIsValid(stored) else { throw WriteError.invalid("row") }
+        guard StoredChecks.rowIsValid(stored) else { throw invalid("row", check: .row) }
         context.insert(stored)
         if let outcomeId = removal.outcomeId {
             let descriptor = FetchDescriptor<StoredOutcome>(predicate: #Predicate { $0.id == outcomeId })
@@ -177,7 +179,7 @@ extension KitchenStore {
                 guard let stored = try storedRow(id: row.id) else { continue }
                 guard let hundredths = DecimalSupport.scaledInt(after.quantity, scale: 2),
                       (0...StoreLimits.maxQuantityHundredths).contains(hundredths)
-                else { throw WriteError.invalid("quantity") }
+                else { throw invalid("quantity", check: .row) }
                 toUpdate.append((stored, hundredths))
             } else if let stored = try storedRow(id: row.id) {
                 toDelete.append(stored)
@@ -187,7 +189,7 @@ extension KitchenStore {
         for event in result.events {
             guard let hundredths = DecimalSupport.scaledInt(event.quantity, scale: 2),
                   (1...StoreLimits.maxQuantityHundredths).contains(hundredths)
-            else { throw WriteError.invalid("quantity") }
+            else { throw invalid("quantity", check: .event) }
             events.append((event, hundredths))
         }
 
@@ -199,7 +201,7 @@ extension KitchenStore {
                 outcomeRaw: event.outcome.rawValue,
                 sourceRaw: event.source.rawValue,
                 ingredientId: event.ingredientId,
-                name: event.name,
+                name: StoredText.name(event.name),
                 quantityHundredths: hundredths,
                 unitRaw: event.unit.rawValue,
                 zoneRaw: event.zone.rawValue,
@@ -217,8 +219,10 @@ extension KitchenStore {
     /// Adds the starter rows, all or none, and sets `starterDone`; an empty
     /// list only sets it (the person skipped).
     public func applyStarter(_ ingredients: [Ingredient], today: CalendarDay, at: Int) throws {
-        guard try storedRowCount() + ingredients.count <= StoreLimits.maxRows else {
-            throw WriteError.full
+        if !ingredients.isEmpty {
+            guard try storedRowCount() + ingredients.count <= StoreLimits.maxRows else {
+                throw WriteError.full
+            }
         }
         var starterRows: [(row: Row, quantity: Int, starting: Int)] = []
         for ingredient in ingredients {
@@ -227,14 +231,14 @@ extension KitchenStore {
                   let starting = DecimalSupport.scaledInt(row.startingQuantity, scale: 2),
                   (1...StoreLimits.maxQuantityHundredths).contains(quantity),
                   starting >= quantity
-            else { throw WriteError.invalid("quantity") }
+            else { throw invalid("quantity", check: .row) }
             starterRows.append((row, quantity, starting))
         }
         for starter in starterRows {
             context.insert(StoredRow(
                 id: starter.row.id,
                 ingredientId: starter.row.ingredientId,
-                name: starter.row.name,
+                name: StoredText.name(starter.row.name),
                 quantityHundredths: starter.quantity,
                 startingHundredths: starter.starting,
                 unitRaw: starter.row.unit.rawValue,

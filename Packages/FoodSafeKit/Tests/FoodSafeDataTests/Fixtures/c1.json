@@ -1,0 +1,650 @@
+{
+  "catalog": [
+    {
+      "aliases": [],
+      "artId": "ingredient.tomato",
+      "category": "vegetables",
+      "clusterId": null,
+      "defaultQuantity": "500",
+      "defaultUnit": "g",
+      "defaultZone": "fridge",
+      "id": "tomato",
+      "name": "Tomatoes",
+      "starter": true,
+      "typicalShelfDays": 7
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.spinach",
+      "category": "vegetables",
+      "clusterId": null,
+      "defaultQuantity": "250",
+      "defaultUnit": "g",
+      "defaultZone": "fridge",
+      "id": "spinach",
+      "name": "Spinach",
+      "starter": true,
+      "typicalShelfDays": 5
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.onion",
+      "category": "vegetables",
+      "clusterId": null,
+      "defaultQuantity": "3",
+      "defaultUnit": "pcs",
+      "defaultZone": "pantry",
+      "id": "onion",
+      "name": "Onion",
+      "starter": true,
+      "typicalShelfDays": 21
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.carrot",
+      "category": "vegetables",
+      "clusterId": null,
+      "defaultQuantity": "5",
+      "defaultUnit": "pcs",
+      "defaultZone": "fridge",
+      "id": "carrot",
+      "name": "Carrots",
+      "starter": true,
+      "typicalShelfDays": 21
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.broccoli",
+      "category": "vegetables",
+      "clusterId": null,
+      "defaultQuantity": "300",
+      "defaultUnit": "g",
+      "defaultZone": "fridge",
+      "id": "broccoli",
+      "name": "Broccoli",
+      "starter": false,
+      "typicalShelfDays": 7
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.potato",
+      "category": "vegetables",
+      "clusterId": null,
+      "defaultQuantity": "1000",
+      "defaultUnit": "g",
+      "defaultZone": "pantry",
+      "id": "potato",
+      "name": "Potatoes",
+      "starter": true,
+      "typicalShelfDays": 30
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.garlic",
+      "category": "vegetables",
+      "clusterId": null,
+      "defaultQuantity": "2",
+      "defaultUnit": "pcs",
+      "defaultZone": "pantry",
+      "id": "garlic",
+      "name": "Garlic",
+      "starter": true,
+      "typicalShelfDays": 30
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.egg",
+      "category": "proteins",
+      "clusterId": null,
+      "defaultQuantity": "6",
+      "defaultUnit": "pcs",
+      "defaultZone": "fridge",
+      "id": "egg",
+      "name": "Eggs",
+      "starter": true,
+      "typicalShelfDays": 28
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.chicken",
+      "category": "proteins",
+      "clusterId": "protein",
+      "defaultQuantity": "400",
+      "defaultUnit": "g",
+      "defaultZone": "fridge",
+      "id": "chicken",
+      "name": "Chicken Breast",
+      "starter": true,
+      "typicalShelfDays": 3
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.lentil",
+      "category": "proteins",
+      "clusterId": "protein",
+      "defaultQuantity": "500",
+      "defaultUnit": "g",
+      "defaultZone": "pantry",
+      "id": "lentil",
+      "name": "Lentils",
+      "starter": false,
+      "typicalShelfDays": 365
+    },
+    {
+      "aliases": [
+        "mince",
+        "minced beef"
+      ],
+      "artId": "ingredient.ground-beef",
+      "category": "proteins",
+      "clusterId": null,
+      "defaultQuantity": "300",
+      "defaultUnit": "g",
+      "defaultZone": "fridge",
+      "id": "ground-beef",
+      "name": "Ground Beef",
+      "starter": false,
+      "typicalShelfDays": 2
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.mozzarella",
+      "category": "dairy",
+      "clusterId": null,
+      "defaultQuantity": "125",
+      "defaultUnit": "g",
+      "defaultZone": "fridge",
+      "id": "mozzarella",
+      "name": "Mozzarella Cheese",
+      "starter": false,
+      "typicalShelfDays": 14
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.pasta",
+      "category": "grains",
+      "clusterId": null,
+      "defaultQuantity": "500",
+      "defaultUnit": "g",
+      "defaultZone": "pantry",
+      "id": "pasta",
+      "name": "Pasta",
+      "starter": true,
+      "typicalShelfDays": 365
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.rice",
+      "category": "grains",
+      "clusterId": null,
+      "defaultQuantity": "500",
+      "defaultUnit": "g",
+      "defaultZone": "pantry",
+      "id": "rice",
+      "name": "Rice",
+      "starter": true,
+      "typicalShelfDays": 365
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.olive-oil",
+      "category": "others",
+      "clusterId": null,
+      "defaultQuantity": "1",
+      "defaultUnit": "L",
+      "defaultZone": "pantry",
+      "id": "olive-oil",
+      "name": "Olive Oil",
+      "starter": true,
+      "typicalShelfDays": 365
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.salt",
+      "category": "others",
+      "clusterId": null,
+      "defaultQuantity": "500",
+      "defaultUnit": "g",
+      "defaultZone": "pantry",
+      "id": "salt",
+      "name": "Salt",
+      "starter": true,
+      "typicalShelfDays": 730
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.pepper",
+      "category": "others",
+      "clusterId": null,
+      "defaultQuantity": "50",
+      "defaultUnit": "g",
+      "defaultZone": "pantry",
+      "id": "pepper",
+      "name": "Pepper",
+      "starter": true,
+      "typicalShelfDays": 730
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.basil",
+      "category": "others",
+      "clusterId": null,
+      "defaultQuantity": "20",
+      "defaultUnit": "g",
+      "defaultZone": "fridge",
+      "id": "basil",
+      "name": "Basil",
+      "starter": false,
+      "typicalShelfDays": 7
+    },
+    {
+      "aliases": [
+        "shoyu"
+      ],
+      "artId": "ingredient.soy-sauce",
+      "category": "others",
+      "clusterId": null,
+      "defaultQuantity": "250",
+      "defaultUnit": "ml",
+      "defaultZone": "pantry",
+      "id": "soy-sauce",
+      "name": "Soy Sauce",
+      "starter": false,
+      "typicalShelfDays": 365
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.coconut-milk",
+      "category": "others",
+      "clusterId": null,
+      "defaultQuantity": "400",
+      "defaultUnit": "ml",
+      "defaultZone": "pantry",
+      "id": "coconut-milk",
+      "name": "Coconut Milk",
+      "starter": false,
+      "typicalShelfDays": 365
+    },
+    {
+      "aliases": [],
+      "artId": "ingredient.vegetable-broth",
+      "category": "others",
+      "clusterId": null,
+      "defaultQuantity": "1000",
+      "defaultUnit": "ml",
+      "defaultZone": "pantry",
+      "id": "vegetable-broth",
+      "name": "Vegetable Broth",
+      "starter": false,
+      "typicalShelfDays": 365
+    }
+  ],
+  "recipes": [
+    {
+      "baseServings": 3,
+      "heroArtId": "recipe.tomato-pasta",
+      "id": "tomato-pasta",
+      "ingredients": [
+        {
+          "amount": "300",
+          "ingredientId": "pasta",
+          "isOptional": false,
+          "unit": "g"
+        },
+        {
+          "amount": "400",
+          "ingredientId": "tomato",
+          "isOptional": false,
+          "unit": "g"
+        },
+        {
+          "amount": "30",
+          "ingredientId": "olive-oil",
+          "isOptional": false,
+          "unit": "ml"
+        },
+        {
+          "amount": "2",
+          "ingredientId": "garlic",
+          "isOptional": false,
+          "unit": "cloves"
+        },
+        {
+          "amount": "10",
+          "ingredientId": "basil",
+          "isOptional": true,
+          "unit": "g"
+        },
+        {
+          "amount": "1",
+          "ingredientId": "salt",
+          "isOptional": false,
+          "unit": "g"
+        },
+        {
+          "amount": "2",
+          "ingredientId": "pepper",
+          "isOptional": false,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "ingredientIds": [
+            "garlic",
+            "tomato",
+            "basil"
+          ],
+          "instruction": "Chop the garlic and the tomatoes. Tear the basil.",
+          "pictureId": "technique.chop",
+          "title": "Prep the ingredients"
+        },
+        {
+          "ingredientIds": [
+            "pasta",
+            "salt"
+          ],
+          "instruction": "Bring a large pot of salted water to a boil. Add pasta and cook for 8-10 minutes (or according to package instructions).",
+          "pictureId": "technique.boil",
+          "timerSeconds": 480,
+          "title": "Cook the pasta"
+        },
+        {
+          "ingredientIds": [
+            "olive-oil"
+          ],
+          "instruction": "Warm the olive oil in a wide pan over medium heat.",
+          "pictureId": "technique.heat",
+          "title": "Warm the oil"
+        },
+        {
+          "ingredientIds": [
+            "garlic"
+          ],
+          "instruction": "Add the garlic and cook until it smells sweet.",
+          "pictureId": "technique.saute",
+          "title": "Cook the garlic"
+        },
+        {
+          "ingredientIds": [
+            "tomato",
+            "salt"
+          ],
+          "instruction": "Add the tomatoes and the salt. Simmer until saucy.",
+          "pictureId": "technique.simmer",
+          "title": "Simmer the tomatoes"
+        },
+        {
+          "ingredientIds": [
+            "pasta"
+          ],
+          "instruction": "Drain the pasta and toss it with the sauce.",
+          "pictureId": "technique.toss",
+          "title": "Toss together"
+        },
+        {
+          "ingredientIds": [
+            "pepper",
+            "basil"
+          ],
+          "instruction": "Add the pepper and the basil. Serve warm.",
+          "pictureId": "technique.season",
+          "title": "Season and serve"
+        }
+      ],
+      "title": "Tomato Pasta",
+      "totalMinutes": 15
+    },
+    {
+      "baseServings": 2,
+      "heroArtId": "recipe.chicken-stir-fry",
+      "id": "chicken-stir-fry",
+      "ingredients": [
+        {
+          "amount": "300",
+          "ingredientId": "chicken",
+          "isOptional": false,
+          "unit": "g"
+        },
+        {
+          "amount": "150",
+          "ingredientId": "rice",
+          "isOptional": false,
+          "unit": "g"
+        },
+        {
+          "amount": "200",
+          "ingredientId": "broccoli",
+          "isOptional": false,
+          "unit": "g"
+        },
+        {
+          "amount": "2",
+          "ingredientId": "garlic",
+          "isOptional": false,
+          "unit": "cloves"
+        },
+        {
+          "amount": "15",
+          "ingredientId": "olive-oil",
+          "isOptional": false,
+          "unit": "ml"
+        },
+        {
+          "amount": "30",
+          "ingredientId": "soy-sauce",
+          "isOptional": true,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "ingredientIds": [
+            "rice"
+          ],
+          "instruction": "Rinse the rice and cook it until tender.",
+          "pictureId": "technique.boil",
+          "timerSeconds": 720,
+          "title": "Cook the rice"
+        },
+        {
+          "ingredientIds": [
+            "chicken",
+            "olive-oil"
+          ],
+          "instruction": "Cut the chicken into strips and brown it in oil.",
+          "pictureId": "technique.saute",
+          "title": "Brown the chicken"
+        },
+        {
+          "ingredientIds": [
+            "broccoli",
+            "garlic"
+          ],
+          "instruction": "Add the broccoli and the garlic. Stir until bright green.",
+          "pictureId": "technique.stir",
+          "title": "Add the vegetables"
+        },
+        {
+          "ingredientIds": [
+            "soy-sauce",
+            "rice"
+          ],
+          "instruction": "Add the soy sauce and serve over the rice.",
+          "pictureId": "technique.season",
+          "title": "Finish"
+        }
+      ],
+      "title": "Chicken Stir-fry",
+      "totalMinutes": 25
+    },
+    {
+      "baseServings": 3,
+      "heroArtId": "recipe.vegetable-curry",
+      "id": "vegetable-curry",
+      "ingredients": [
+        {
+          "amount": "400",
+          "ingredientId": "potato",
+          "isOptional": false,
+          "unit": "g"
+        },
+        {
+          "amount": "300",
+          "ingredientId": "tomato",
+          "isOptional": false,
+          "unit": "g"
+        },
+        {
+          "amount": "1",
+          "ingredientId": "onion",
+          "isOptional": false,
+          "unit": "pcs"
+        },
+        {
+          "amount": "2",
+          "ingredientId": "garlic",
+          "isOptional": false,
+          "unit": "cloves"
+        },
+        {
+          "amount": "200",
+          "ingredientId": "coconut-milk",
+          "isOptional": true,
+          "unit": "ml"
+        }
+      ],
+      "steps": [
+        {
+          "ingredientIds": [
+            "potato",
+            "onion",
+            "tomato"
+          ],
+          "instruction": "Cube the potatoes. Chop the onion and the tomatoes.",
+          "pictureId": "technique.chop",
+          "title": "Prep vegetables"
+        },
+        {
+          "ingredientIds": [
+            "onion",
+            "garlic"
+          ],
+          "instruction": "Cook the onion and the garlic until soft.",
+          "pictureId": "technique.saute",
+          "title": "Soften the onion"
+        },
+        {
+          "ingredientIds": [
+            "potato",
+            "tomato",
+            "coconut-milk"
+          ],
+          "instruction": "Add the potatoes, the tomatoes and the coconut milk. Simmer until the potatoes are tender.",
+          "pictureId": "technique.simmer",
+          "timerSeconds": 1500,
+          "title": "Simmer"
+        }
+      ],
+      "title": "Vegetable Curry",
+      "totalMinutes": 35
+    },
+    {
+      "baseServings": 4,
+      "heroArtId": "recipe.lentil-soup",
+      "id": "lentil-soup",
+      "ingredients": [
+        {
+          "amount": "200",
+          "ingredientId": "chicken",
+          "isOptional": false,
+          "unit": "g"
+        },
+        {
+          "amount": "1",
+          "ingredientId": "onion",
+          "isOptional": false,
+          "unit": "pcs"
+        },
+        {
+          "amount": "2",
+          "ingredientId": "carrot",
+          "isOptional": false,
+          "unit": "pcs"
+        },
+        {
+          "amount": "800",
+          "ingredientId": "vegetable-broth",
+          "isOptional": false,
+          "unit": "ml"
+        },
+        {
+          "amount": "2",
+          "ingredientId": "salt",
+          "isOptional": false,
+          "unit": "g"
+        },
+        {
+          "amount": "1",
+          "ingredientId": "pepper",
+          "isOptional": false,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        {
+          "ingredientIds": [
+            "onion",
+            "carrot"
+          ],
+          "instruction": "Chop onion, carrot, celery.",
+          "pictureId": "technique.chop",
+          "title": "Prep vegetables"
+        },
+        {
+          "ingredientIds": [
+            "chicken"
+          ],
+          "instruction": "Cook in olive oil for 5 minutes.",
+          "pictureId": "technique.saute",
+          "timerSeconds": 300,
+          "title": "Sauté"
+        },
+        {
+          "ingredientIds": [
+            "vegetable-broth"
+          ],
+          "instruction": "Simmer for 25 minutes.",
+          "pictureId": "technique.simmer",
+          "timerSeconds": 1500,
+          "title": "Add lentils & broth"
+        },
+        {
+          "ingredientIds": [
+            "salt",
+            "pepper"
+          ],
+          "instruction": "Add salt, pepper, herbs.",
+          "pictureId": "technique.season",
+          "title": "Season"
+        }
+      ],
+      "title": "Lentil Soup",
+      "totalMinutes": 40
+    }
+  ],
+  "swapClusters": [
+    {
+      "id": "protein",
+      "memberIds": [
+        "chicken",
+        "lentil"
+      ],
+      "reasons": [
+        "Both are a main protein in this fixture.",
+        "Both cook in the same pot."
+      ]
+    }
+  ],
+  "swapFactors": []
+}

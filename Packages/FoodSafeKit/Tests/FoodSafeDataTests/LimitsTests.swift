@@ -1,12 +1,13 @@
 import FoodSafeCore
 @testable import FoodSafeData
 import Foundation
+import SwiftData
 import Testing
 
 @MainActor
 @Suite("Data: limits")
 struct LimitsTests {
-    @Test("T-11 the constants equal the table of DATA-MODEL §5")
+    @Test("I-11 to I-17 the constants equal the table of DATA-MODEL §5")
     func constants() {
         #expect(StoreLimits.maxRows == 500)
         #expect(StoreLimits.maxNameScalars == 60)
@@ -16,7 +17,7 @@ struct LimitsTests {
         #expect(StoreLimits.timerSumTolerance == 0.001)
     }
 
-    @Test("T-11 the 500th row is added, the 501st is full, a removal makes room, and the starter adds none over 500")
+    @Test("I-14 the 500th row is added, the 501st is full, a removal makes room, and the starter adds none over 500")
     func rowLimit() throws {
         let store = try makeStore()
         for index in 1...500 {
@@ -35,7 +36,7 @@ struct LimitsTests {
         }
     }
 
-    @Test("T-11 the starter list is all or none")
+    @Test("I-14 the starter list is all or none")
     func starterLimit() throws {
         let store = try makeStore()
         for index in 1...500 {
@@ -57,7 +58,43 @@ struct LimitsTests {
         #expect(finalSettings.starterDone)
     }
 
-    @Test("T-11 names and notes of 60 and 200 scalars pass and are cut beyond")
+    @Test("I-11 a starter row's name is cleaned before it is written")
+    func starterNameIsCleaned() throws {
+        let store = try makeStore()
+        try store.applyStarter([TestContent.ingredient("spice", name: "Spice\tFine")], today: someDay, at: 0)
+        let row = try store.testContext.fetch(FetchDescriptor<StoredRow>()).first
+        let stored = try #require(row)
+        #expect(stored.name == "Spice Fine")
+        #expect(StoredChecks.rowIsValid(stored))
+    }
+
+    @Test("I-14 applyStarter of an empty list only sets starterDone, even over 500 rows")
+    func emptyStarterOverLimit() throws {
+        let store = try makeStore()
+        for index in 1...501 {
+            store.testContext.insert(StoredRow(
+                id: testUUID(index),
+                ingredientId: nil,
+                name: "Item",
+                quantityHundredths: 1,
+                startingHundredths: 1,
+                unitRaw: "g",
+                zoneRaw: "pantry",
+                expiryDay: 0,
+                addedAt: 0,
+                isEstimate: false,
+                notes: ""
+            ))
+        }
+        try store.testContext.save()
+
+        try store.applyStarter([], today: someDay, at: 0)
+        let settings = try store.settings()
+        #expect(settings.starterDone)
+        #expect(store.rowCount() == 501)
+    }
+
+    @Test("I-11 names and notes of 60 and 200 scalars pass and are cut beyond")
     func nameAndNoteLimits() throws {
         let store = try makeStore()
         let name60 = String(repeating: "a", count: 60)

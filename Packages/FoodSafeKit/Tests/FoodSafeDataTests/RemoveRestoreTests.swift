@@ -7,7 +7,7 @@ import Testing
 @MainActor
 @Suite("Data: remove and restore")
 struct RemoveRestoreTests {
-    @Test("T-11 usedUp writes one outcome with the row's fields, in the same save")
+    @Test("I-15 usedUp writes one outcome with the row's fields, in the same save")
     func usedUp() throws {
         let box = StoreBox()
         let store = try makeStore(box: box)
@@ -38,7 +38,7 @@ struct RemoveRestoreTests {
         #expect(try store.stock().isEmpty)
     }
 
-    @Test("T-11 thrownAway writes an outcome, delete writes none")
+    @Test("I-15 thrownAway writes an outcome, delete writes none")
     func thrownAwayAndDelete() throws {
         let store = try makeStore()
         let thrown = try store.add(draft(name: "Thrown"), at: 0)
@@ -52,7 +52,7 @@ struct RemoveRestoreTests {
         #expect(outcomes.first?.outcomeRaw == "thrownAway")
     }
 
-    @Test("T-11 restore brings the row back with its id and removes the outcome")
+    @Test("I-11 restore brings the row back with its id and removes the outcome")
     func restore() throws {
         let store = try makeStore()
         let added = try store.add(draft(name: "Back", quantity: 2, notes: "note"), at: 10)
@@ -64,7 +64,34 @@ struct RemoveRestoreTests {
         #expect(try store.testContext.fetch(FetchDescriptor<StoredOutcome>()).isEmpty)
     }
 
-    @Test("T-11 restore refuses a row id that is already stored")
+    @Test("I-11 remove refuses a row that breaks I-11 to I-13 and writes no outcome")
+    func removeInvalidRow() throws {
+        let store = try makeStore()
+        let broken = StoredRow(
+            id: testUUID(7),
+            ingredientId: nil,
+            name: "Broken",
+            quantityHundredths: 1,
+            startingHundredths: 1,
+            unitRaw: "not-a-unit",
+            zoneRaw: "pantry",
+            expiryDay: 0,
+            addedAt: 0,
+            isEstimate: false,
+            notes: ""
+        )
+        store.testContext.insert(broken)
+        try store.testContext.save()
+
+        #expect(throws: WriteError.invalid("row")) {
+            try store.remove(id: broken.id, kind: .usedUp, at: 0, today: someDay)
+        }
+        #expect(try store.testContext.fetchCount(FetchDescriptor<StoredRow>()) == 1)
+        #expect(try store.testContext.fetchCount(FetchDescriptor<StoredOutcome>()) == 0)
+        #expect(try store.stock().isEmpty)
+    }
+
+    @Test("I-11 restore refuses a row id that is already stored")
     func restoreDuplicate() throws {
         let store = try makeStore()
         let added = try store.add(draft(name: "Back"), at: 0)

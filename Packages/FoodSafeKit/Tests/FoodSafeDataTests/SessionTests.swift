@@ -7,7 +7,7 @@ import Testing
 @MainActor
 @Suite("Data: sessions and timers")
 struct SessionTests {
-    @Test("T-11 startSession stores step 1 with no timer, and refuses a second one")
+    @Test("I-16 startSession stores step 1 with no timer, and refuses a second one")
     func start() throws {
         let store = try makeStore()
         try store.startSession(recipeId: "tomato-pasta", servings: 2, swaps: ["tomato": "pasta"], now: 1000.25)
@@ -24,7 +24,7 @@ struct SessionTests {
         }
     }
 
-    @Test("T-11 startSession refuses an unknown recipe and a bad servings count")
+    @Test("I-16 startSession refuses an unknown recipe and a bad servings count")
     func startChecks() throws {
         let store = try makeStore()
         #expect(throws: WriteError.invalid("recipe")) {
@@ -38,7 +38,22 @@ struct SessionTests {
         }
     }
 
-    @Test("T-11 setStep follows the recipe's steps and touches the session")
+    @Test("I-16 startSession refuses a swap id that is not an I-01 id")
+    func badSwaps() throws {
+        let sink = RecordingSink()
+        let store = try makeStore(sink: sink)
+        #expect(throws: WriteError.invalid("recipe")) {
+            try store.startSession(recipeId: "tomato-pasta", servings: 2, swaps: ["bad=id": "tomato"], now: 0)
+        }
+        #expect(throws: WriteError.invalid("recipe")) {
+            try store.startSession(recipeId: "tomato-pasta", servings: 2, swaps: ["tomato": "bad;id"], now: 0)
+        }
+        #expect(try store.session() == nil)
+        let details = sink.events.filter { $0.code == .stateInvalid }.map(\.detail)
+        #expect(details == ["session", "session"])
+    }
+
+    @Test("I-16 setStep follows the recipe's steps and touches the session")
     func steps() throws {
         let store = try makeStore()
         #expect(throws: WriteError.notFound) { try store.setStep(1, now: 0) }
@@ -51,7 +66,7 @@ struct SessionTests {
         #expect(session.touchedAt == 5)
     }
 
-    @Test("T-11 startTimer replaces the step's timer and extendTimer adds a minute")
+    @Test("I-17 startTimer replaces the step's timer and extendTimer adds a minute")
     func timers() throws {
         let sink = RecordingSink()
         let store = try makeStore(sink: sink)
@@ -76,7 +91,7 @@ struct SessionTests {
         #expect(sink.details.suffix(2) == ["1", "1"])
     }
 
-    @Test("T-11 extendTimer and removeTimer need a timer, and removeTimer is quiet without one")
+    @Test("I-17 extendTimer and removeTimer need a timer, and removeTimer is quiet without one")
     func timerEdges() throws {
         let box = StoreBox()
         let store = try makeStore(box: box)
@@ -94,7 +109,7 @@ struct SessionTests {
         #expect(try store.session()?.touchedAt == 2)
     }
 
-    @Test("T-11 setAlarmId stores and clears the alarm id")
+    @Test("I-17 setAlarmId stores and clears the alarm id")
     func alarmId() throws {
         let store = try makeStore()
         try store.startSession(recipeId: "tomato-pasta", servings: 2, swaps: [:], now: 0)
@@ -102,11 +117,14 @@ struct SessionTests {
         #expect(throws: WriteError.notFound) { try store.setAlarmId(step: 2, testUUID(1)) }
         try store.setAlarmId(step: 1, testUUID(1))
         #expect(try store.session()?.timers.first?.alarmId == testUUID(1))
+        let upper = "AAAAAAAA-BBBB-4CCC-8DDD-EEEEEEEEEEEE"
+        try store.setAlarmId(step: 1, upper)
+        #expect(try store.session()?.timers.first?.alarmId == upper.lowercased())
         try store.setAlarmId(step: 1, nil)
         #expect(try store.session()?.timers.first?.alarmId == nil)
     }
 
-    @Test("T-11 endSession deletes the session and its timers, and does nothing without one")
+    @Test("I-16 endSession deletes the session and its timers, and does nothing without one")
     func end() throws {
         let box = StoreBox()
         let store = try makeStore(box: box)
@@ -120,7 +138,7 @@ struct SessionTests {
         #expect(try store.testContext.fetchCount(FetchDescriptor<StoredTimer>()) == 0)
     }
 
-    @Test("T-11 discardSessionIfIdle keeps a session at exactly six hours and with a timer that ends later")
+    @Test("B-22 discardSessionIfIdle keeps a session at exactly six hours and with a timer that ends later")
     func discard() throws {
         let sink = RecordingSink()
         let store = try makeStore(sink: sink)
@@ -137,7 +155,7 @@ struct SessionTests {
         #expect(sink.count(of: .cookDiscard) == 1)
     }
 
-    @Test("T-11 Doubles come back bit for bit")
+    @Test("I-16 Doubles come back bit for bit")
     func doubles() throws {
         let started = 1_700_000_000.123456
         let store = try makeStore()
@@ -159,7 +177,7 @@ struct SessionTests {
         #expect(timer.times.endsAt == 1002)
     }
 
-    @Test("T-11 the swaps text round trips and is sorted on write")
+    @Test("I-16 the swaps text round trips and is sorted on write")
     func swaps() throws {
         let store = try makeStore()
         try store.startSession(recipeId: "tomato-pasta", servings: 2, swaps: ["b": "x", "a": "y"], now: 0)

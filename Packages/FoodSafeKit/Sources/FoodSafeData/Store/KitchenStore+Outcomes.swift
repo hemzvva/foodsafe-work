@@ -10,10 +10,14 @@ extension KitchenStore {
     /// I-15 is left out and kept.
     public func outcomes(inMonthOf day: CalendarDay) throws -> [TallyEvent] {
         let outcomes = try fetch(outcomeDescriptor(forMonthOf: day))
+        var perId: [String: Int] = [:]
+        for outcome in outcomes { perId[outcome.id, default: 0] += 1 }
         var result: [TallyEvent] = []
         var hasInvalid = false
         for outcome in outcomes {
-            guard StoredChecks.outcomeIsValid(outcome),
+            // I-15's uniqueness is checked within the month read; a duplicate
+            // in another month cannot be seen without loading it.
+            guard StoredChecks.outcomeIsValid(outcome), perId[outcome.id, default: 0] == 1,
                   let value = Outcome(rawValue: outcome.outcomeRaw)
             else {
                 hasInvalid = true

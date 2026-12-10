@@ -31,7 +31,11 @@ let package = Package(
             dependencies: ["FoodSafeCore"],
             resources: [.copy("Fixtures")]
         ),
-        .testTarget(name: "FoodSafeDataTests", dependencies: ["FoodSafeCore", "FoodSafeData"]),
+        .testTarget(
+            name: "FoodSafeDataTests",
+            dependencies: ["FoodSafeCore", "FoodSafeData"],
+            resources: [.copy("Fixtures")]
+        ),
         .testTarget(name: "FoodSafeServicesTests", dependencies: ["FoodSafeCore", "FoodSafeData", "FoodSafeServices"]),
         .testTarget(
             name: "FoodSafeFeaturesTests",

@@ -7,7 +7,7 @@ import Testing
 @MainActor
 @Suite("Data: counting")
 struct CountTests {
-    @Test("T-11 rowCount counts every stored row, including one that fails I-11")
+    @Test("I-14 rowCount counts every stored row, including one that fails I-11")
     func countsEveryRow() throws {
         let store = try makeStore()
         _ = try store.add(draft(name: "Good"), at: 0)
@@ -29,7 +29,7 @@ struct CountTests {
         #expect(try store.stock().count == 1)
     }
 
-    @Test("T-11 rowCount is nil when the fetch fails")
+    @Test("I-14 rowCount is nil when the fetch fails")
     func nilOnFailure() throws {
         let store = try makeStore()
         store.countRows = { _, _ in throw NSError(domain: "test", code: 9) }

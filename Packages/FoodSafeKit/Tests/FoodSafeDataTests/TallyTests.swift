@@ -28,7 +28,7 @@ struct TallyTests {
         try #require(CalendarDay(iso: iso))
     }
 
-    @Test("T-11 only the month asked comes back, at every boundary")
+    @Test("B-18 only the month asked comes back, at every boundary")
     func monthBoundaries() throws {
         let store = try makeStore()
         let days = [
@@ -51,7 +51,7 @@ struct TallyTests {
         #expect(december.first?.day == decemberLast)
     }
 
-    @Test("T-11 the fetch descriptor is the month's day range")
+    @Test("B-18 the fetch descriptor is the month's day range")
     func descriptor() throws {
         let store = try makeStore()
         let day = try day("2026-02-10")
@@ -71,7 +71,7 @@ struct TallyTests {
         #expect(fetched.count == 2)
     }
 
-    @Test("T-11 the first and last month of the year, and the representable ends")
+    @Test("B-18 the first and last month of the year, and the representable ends")
     func monthRangeEdges() throws {
         let midJanuary = try day("2026-01-15")
         let januaryFirst = try day("2026-01-01")
@@ -85,7 +85,23 @@ struct TallyTests {
         #expect(KitchenStore.monthDayRange(of: CalendarDay.last).upperBound == CalendarDay.last.dayNumber)
     }
 
-    @Test("T-11 an outcome that fails I-15 is left out and kept, and event is reported once")
+    @Test("I-15 two outcomes with one id in the month are both left out")
+    func duplicateOutcome() throws {
+        let sink = RecordingSink()
+        let store = try makeStore(sink: sink)
+        let value = try day("2026-03-10")
+        store.testContext.insert(outcome(1, dayNumber: value.dayNumber))
+        store.testContext.insert(outcome(1, dayNumber: value.dayNumber))
+        try store.testContext.save()
+
+        let events = try store.outcomes(inMonthOf: value)
+        #expect(events.isEmpty)
+        #expect(sink.details == ["event"])
+        let storedCount = try store.testContext.fetchCount(FetchDescriptor<StoredOutcome>())
+        #expect(storedCount == 2)
+    }
+
+    @Test("I-15 an outcome that fails I-15 is left out and kept, and event is reported once")
     func invalidOutcome() throws {
         let sink = RecordingSink()
         let store = try makeStore(sink: sink)

@@ -7,7 +7,7 @@ import Testing
 @MainActor
 @Suite("Data: failures")
 struct FailureTests {
-    @Test("T-11 a failed commit rolls back, sends store.save.fail and throws saveFailed")
+    @Test("store.save.fail a failed commit rolls back, sends store.save.fail and throws saveFailed")
     func failedCommit() throws {
         let sink = RecordingSink()
         let box = StoreBox()
@@ -27,7 +27,7 @@ struct FailureTests {
         #expect(stock.first == kept)
     }
 
-    @Test("T-11 each operation names itself in store.save.fail")
+    @Test("store.save.fail each operation names itself in store.save.fail")
     func operationWords() throws {
         let sink = RecordingSink()
         let box = StoreBox()

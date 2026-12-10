@@ -30,7 +30,7 @@ enum TestMigrationPlan: SchemaMigrationPlan {
 @MainActor
 @Suite("Data: migration")
 struct MigrationTests {
-    @Test("T-11 a V1 file with every record opens with the V2 schema and the plan, and keeps every field")
+    @Test("I-11 to I-18 a V1 file with every record opens with the V2 schema and the plan, and keeps every field")
     func migrates() throws {
         let directory = URL.temporaryDirectory.appending(path: "FoodSafeMigration-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

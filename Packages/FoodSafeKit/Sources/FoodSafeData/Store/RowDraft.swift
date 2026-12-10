@@ -4,13 +4,21 @@ import Foundation
 /// What a person typed into the add or edit sheet, before Data cleans and
 /// checks it (DATA-MODEL §3).
 public struct RowDraft: Sendable, Equatable {
+    /// The catalog ingredient, or nil for a custom item.
     public var ingredientId: String?
+    /// The typed name.
     public var name: String
+    /// The typed quantity, in `unit`.
     public var quantity: Decimal
+    /// The unit of the quantity.
     public var unit: MeasureUnit
+    /// Where the item is kept.
     public var zone: StorageZone
+    /// The expiry day.
     public var expiry: CalendarDay
+    /// Whether the expiry is only an estimate (B-19).
     public var isEstimate: Bool
+    /// The typed note.
     public var notes: String
 
     public init(
