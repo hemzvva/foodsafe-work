@@ -186,5 +186,13 @@ The 141 mistakes of run 3 that no vector notices, by cause (D-055):
 | D-115 | `KitchenStore` may keep its `ModelContext` without the `ModelContainer` that made it | the CI run on the simulator (test-results artifact) showed SIGILL in a SwiftData fetch, and a local simulator run reproduced it with one test | the context does not keep its container alive; the process traps on the next access | the store keeps the container for its whole life | changed |
 | D-116 | `.lineHeight(.multiple(factor:))` is iOS 26 and absent from the local SDK | built with Xcode 16.2 | the code compiles only under `#if compiler(>=6.2)` and keeps the font's own line box here | the CI Xcode 26.6 compiles the real branch | open until CI (`confirm`) |
 
+### Services and field code (T-02)
+| id | doubt | test | result | decision | status |
+|---|---|---|---|---|---|
+| D-117 | the AlarmKit names and signatures read from Apple's pages may not match the Xcode 26.6 SDK | the first CI build of T-02 (the local Xcode 16.2 has no AlarmKit) | not run yet | the real calls stay in one small file, `AlarmKitService.swift`, so a fix is local | open until CI (`confirm`) |
+| D-118 | `AlarmAttributes` may need a non-nil SwiftUI `Color` tint, while the card forbids SwiftUI in Services | the first CI build | not run yet; the tint is nil | if it is required, the App passes the accent or the one file imports SwiftUI, which is an owner decision | open (`confirm`) |
+| D-119 | the alarm plan's effect on the system cannot be checked locally | the 11 transcribed cases of COOKING-TIMERS §5.5 through the fake alarm service, in order | every case passed | device checks stay in TESTING §8 | held for the plan; device `confirm` |
+| D-120 | `MetricKitDiagnosticsSource` may need `@unchecked Sendable` | the local SDK build in Swift 6 mode | it compiled without it | the attribute stays absent (CODING-STANDARDS §5) | held |
+
 ## Tests that exist as scripts
 `_rebuild/tools/mutate_oracle.py`, `policy_teeth.py`, `alarm_plan_fuzz.py`, `order_of_operations_grid.py`, `inv_check.py`, `contrast_matrix.py`, `colour_calc.py`, `art_pale_check.py`, `ddd_fonts_art_checks.py`, `font_probe.py`, `import_art.py`, `make_fonts_manifest.py`. The kit's own tools (`rules_reference.py`, `factcheck_kit.py`, `validate_content.py`, `kit_check.py`) carry the doubts that must keep passing.

@@ -26,6 +26,8 @@ Status: open | settled | owner-needed
 | Q-07 | T-11 | The data layer's open corners | settled |
 | Q-08 | T-01 | The design system's open corners | settled |
 | Q-09 | T-11 | A bad alarm id is repaired, not deleted | settled |
+| Q-10 | T-11 | The outcome id is unique within a month only | settled |
+| Q-11 | T-02 | The services layer's open corners | settled |
 
 ### Q-01 T-02, T-16 A backup for a missed system alarm
 Question or challenge: D-X-83 makes the system alarm the only alert of a timer. Developers report late, silent and lost AlarmKit alarms on iOS 26.0 to 27.0 that Apple has not said it fixed (`03-ENGINEERING/COOKING-TIMERS-AND-ALARMS.md` §7.1). A timer that does not ring is the one failure a cooking app cannot blame on the person. The alternative: also schedule a time-sensitive local notification at `endsAt` for each running timer, with the identifier `timer-` and the step position, removed when the timer is removed or when the app is open at zero.
@@ -95,4 +97,11 @@ Question or challenge: I-15 says no other outcome has an id, but the store reads
 Chose: `outcomes(inMonthOf:)` leaves out both records when the id repeats within the month; a duplicate across months can remain, and the code comment says that a `fetchCount` with an id predicate could see it without loading the models.
 Why: loading another month to check one id costs more than the duplicate costs (one wrong count in the tally), and the id is a UUID that repeats only after a data defect.
 Would change if: the owner meets a wrong tally, or a later card reads outcomes across months.
+Status: settled
+
+### Q-11 T-02 The services layer's open corners
+Question or challenge: the services card met these silences: a `digest.auth` word for the provisional and ephemeral notification states; the reminder's sound; who calls `DailyReminder`; whether `AlarmService.updates()` is async; a timer that vanishes between the plan and its write; a failed session read inside a coordinator run; FIELD-QUALITY §8.9's "every reader fails" record, which cannot be produced (the alarm permission always has a word, and the reminder reads `-1` without a store); and §8.7/§8.10, which are S-19 model and UI work.
+Chose: `unknown` for the undocumented permission states; the default sound; `DigestService.replace(rows:today:nowMinute:reminderMinute:enabled:)` calls Core's rule; `updates()` is async; a vanished timer writes `state.invalid timer`; a failed session read ends the run quietly, since Data already wrote `store.open.fail`; the no-store case is tested as `Reminder: unknown` and `Items: unknown`; the mail result words live in Services with the composer in the App; the App reads the release channel once at launch.
+Why: each fact keeps one owner, and no rule is written twice.
+Would change if: a later card or the owner needs another word or another owner.
 Status: settled
