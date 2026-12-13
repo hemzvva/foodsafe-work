@@ -71,7 +71,7 @@ Read on `2026-12-08`: the thread "AlarmKit FAQ" (developer.apple.com/forums/thre
 
 ## 4. Building the alarm
 
-The Services layer holds the only code that calls AlarmKit, behind a seam with a fake (TESTING §4). The shape below is what the pages above support. It uses the type method `alarm(schedule:attributes:...)`, which Apple describes as the traditional alarm; the build decides the exact parameter set, because the page shows no default values (§8).
+The Services layer holds the only code that calls AlarmKit, behind a seam with a fake (TESTING §4). The shape below is what the first build of the alarm service accepted (`FoodSafeServices/Alarms/AlarmKitService.swift`), with the type method `alarm(schedule:attributes:)`, which Apple describes as the traditional alarm.
 
 ```swift
 import AlarmKit
@@ -100,10 +100,11 @@ func scheduleAlarm(title: String, fireDate: Double, tint: Color) async throws ->
 - The alarm is alert-only: no countdown, no paused presentation, no widget extension and no Live Activity. The app has one target less to build and to sign, and the lock screen shows nothing until the alarm alerts; the countdown lives in the app.
 - The alert uses the non-deprecated initializer, because the build has zero warnings.
 - There is no secondary button and no intent: the system draws the stop control and handles it.
-- `title` is the string of `Timers.alarmTitle(stepTitle:recipeTitle:)` and arrives in the plan as it is. The interpolation makes a dynamic text out of it; whether it shows unchanged is `confirm` (§8).
-- `fireDate` is the plan's `fireDate`, in seconds since 1970.
+- `title` is the string of `Timers.alarmTitle(stepTitle:recipeTitle:)` and arrives in the plan as it is. `fireDate` is the plan's `fireDate`, in seconds since 1970.
+- The `tintColor` has no default and is required. It is a SwiftUI `Color`, so the one AlarmKit file imports SwiftUI for that type only (never a view), takes the tint in its init, and the App supplies the design accent (`05-PLAN/QUESTIONS.md` Q-12).
+- `sound`, `stopIntent` and `secondaryIntent` have defaults and are not passed; `appEntityIdentifier` is not a parameter of this type method.
+- `AlarmManager.shared.alarms` throws. A read that fails ends the plan run without a plan, so no duplicate alarm is made; the kit has no event code for it yet (`05-PLAN/QUESTIONS.md` Q-11, `DOUBT-LOG.md` D-121).
 - The `Info.plist` has `NSAlarmKitUsageDescription` with a text that says why the app sets alarms. The App target's test checks that it is present and not empty (TESTING §5).
-- The tint is the accent colour of the design system.
 
 ## 5. The alarm plan
 
@@ -271,13 +272,13 @@ Each item is `confirm` until the step named in the last column has run.
 
 | Item | What is not known | Settled by |
 |---|---|---|
-| Configuration | which parameters of `AlarmManager.AlarmConfiguration.alarm(schedule:attributes:...)` have defaults: the page lists `appEntityIdentifier`, `stopIntent`, `secondaryIntent` and `sound` without defaults | the first build of the alarm service |
-| Title text | that `LocalizedStringResource("\(title)")` shows the title unchanged | the first build, then a device |
+| Configuration | settled by the first build of the alarm service: `alarm(schedule:attributes:)` compiles, `sound`, `stopIntent` and `secondaryIntent` have defaults, `appEntityIdentifier` is not a parameter, and the tint is required | done |
+| Title text | that `LocalizedStringResource("\(title)")` shows the title unchanged: the first build compiled it | a device |
 | Alert-only alarm | that an alert-only alarm alerts without a widget extension: the WWDC text says it needs only the alert, the article's Important note names the countdown presentation | a device (TESTING §8) |
 | Late, silent and lost alarms | how often an alarm of this app is late (over 10 seconds), silent or lost on a locked phone, on the owner's phone and on the iOS versions of the testers | a device (TESTING §8), then Q-01 |
 | Force-quit and restart | that an alarm still rings after the app was force-quit or the phone restarted; the FAQ says it is expected to | a device |
 | Alarm in the foreground | what the system shows at the fire time while the app is open or the phone is unlocked (797618 reports a sound without a screen) | a device |
 | Second alarm while one rings | whether a later alarm sounds while an earlier one is alerting (845563) | a device (TESTING §8) |
 | Alerting alarm | whether `cancel(id:)` ends an alarm in the state `alerting`, or `stop(id:)` is needed; until then the caller calls `cancel` and, when the alarm is still in `alarms` after the next read and its state is `alerting`, `stop` | a device |
-| `alarms` | that `AlarmManager.shared.alarms` lists an alarm in the state `alerting` | a device |
+| `alarms` | the property throws (settled by the first build); whether it lists an alarm in the state `alerting` is not known | a device |
 | Alarm limit | the maximum number of alarms | a device, or Apple's documentation when it says |
