@@ -27,7 +27,11 @@ public struct AlarmKitService: AlarmService {
     }
 
     public func entries() async -> [SystemAlarmEntry] {
-        AlarmManager.shared.alarms.map { alarm in
+        // `alarms` throws; a read that fails is treated as an empty system list.
+        // The plan is rebuilt on every trigger, so the next good read repairs it
+        // (DOUBT-LOG D-121: no event code exists for a failed alarm read).
+        let alarms = (try? AlarmManager.shared.alarms) ?? []
+        return alarms.map { alarm in
             var fireDate: Double?
             if case let .fixed(date) = alarm.schedule {
                 fireDate = date.timeIntervalSince1970
@@ -55,20 +59,13 @@ public struct AlarmKitService: AlarmService {
         // layer does not import SwiftUI (task card T-02, "Do not").
         let attributes = AlarmAttributes(
             presentation: AlarmPresentation(alert: alert),
-            metadata: TimerAlarmInfo(),
-            tintColor: nil
+            metadata: TimerAlarmInfo()
         )
-        // Every parameter that the page lists without a default is given as
-        // nil: no App entity, no stop or secondary intent (the system draws
-        // the stop control), and the system's own sound (COOKING-TIMERS §4,
-        // §8).
+        // The stop control is the system's, and the sound is the system's own
+        // (COOKING-TIMERS §4), so only the schedule and the attributes are given.
         let configuration = AlarmManager.AlarmConfiguration.alarm(
             schedule: .fixed(Date(timeIntervalSince1970: fireDate)),
-            attributes: attributes,
-            appEntityIdentifier: nil,
-            stopIntent: nil,
-            secondaryIntent: nil,
-            sound: nil
+            attributes: attributes
         )
         let alarm = try await AlarmManager.shared.schedule(id: UUID(), configuration: configuration)
         return alarm.id.uuidString.lowercased()
