@@ -10,8 +10,9 @@ public protocol DigestService: Sendable {
     /// for a state that is none of them (provisional, ephemeral).
     func authorization() async -> PermissionState?
 
-    /// Asks for the notification permission and returns the answer.
-    func requestAuthorization() async -> PermissionState
+    /// Asks for the notification permission and returns the answer; nil when
+    /// the state is not one of the three words (provisional, ephemeral).
+    func requestAuthorization() async -> PermissionState?
 
     /// Replaces every pending request of the reminder with the plan of B-17
     /// for these inputs, as a whole. With the reminder off the set is empty.

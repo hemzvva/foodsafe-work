@@ -10,7 +10,7 @@ import Foundation
 /// runs once more with fresh inputs when it ends, however many triggers came
 /// in between. The plan itself is Core's `AlarmPlanner`; this type makes the
 /// calls in the order the plan gives and logs each one (§5.3).
-public actor AlarmCoordinator {
+public actor AlarmCoordinator: AlarmRunning {
     private let store: KitchenStore
     private let alarms: any AlarmService
     private let sink: any EventSink
@@ -35,14 +35,15 @@ public actor AlarmCoordinator {
         self.content = content
     }
 
-    /// Starts the listener on the system's update streams: each emission runs
-    /// the plan again (§5.4). The app holds the coordinator for its whole run.
+    /// Starts the listener on the system's update streams: each emission marks
+    /// the work and the run loop carries it out (§5.4). The app holds the
+    /// coordinator for its whole run.
     public func start() async {
         guard updatesTask == nil else { return }
         let updates = await alarms.updates()
         updatesTask = Task {
             for await _ in updates {
-                await self.run()
+                self.trigger()
             }
         }
     }
@@ -53,6 +54,16 @@ public actor AlarmCoordinator {
         updatesTask = nil
     }
 
+    /// A trigger: marks the work as pending and starts the one run loop when
+    /// nothing runs. A trigger that arrives while a run is going only marks it,
+    /// so however many arrive, one more run follows (§5.4).
+    public func trigger() {
+        hasPendingWork = true
+        guard !isRunning else { return }
+        isRunning = true
+        Task { await self.runLoop() }
+    }
+
     /// Runs the plan, or marks one more run when a run is already going.
     public func run() async {
         if isRunning {
@@ -60,6 +71,11 @@ public actor AlarmCoordinator {
             return
         }
         isRunning = true
+        await runLoop()
+    }
+
+    /// The one run loop: repeats while a trigger arrived during the last run.
+    private func runLoop() async {
         repeat {
             hasPendingWork = false
             await performRun()
@@ -78,11 +94,23 @@ public actor AlarmCoordinator {
             // as they are until the store reads again.
             return
         }
-        let entries = await alarms.entries()
+        guard let entries = await alarms.entries() else {
+            // A failed read of the system's alarms is not an empty list: the
+            // plan would treat every running timer as unowned and overwrite its
+            // alarm id (D-121). The next trigger reads again.
+            return
+        }
         let authorization = await alarms.authorization()
 
         var timers: [PlannedTimer] = []
-        if let session, let recipe = content.recipe(session.recipeId) {
+        if let session {
+            guard let recipe = content.recipe(session.recipeId) else {
+                // A session whose recipe left the content breaks I-16
+                // (DATA-MODEL §4): a plan with no timers would cancel every
+                // alarm as unowned, so the run ends instead.
+                await sink.record(.stateInvalid, StateCheck.session.rawValue)
+                return
+            }
             for timer in session.timers {
                 let stepTitle = recipe.steps.indices.contains(timer.stepPosition - 1)
                     ? recipe.steps[timer.stepPosition - 1].title
@@ -146,8 +174,7 @@ public actor AlarmCoordinator {
 
         // An alarm that is still alerting after its cancel is stopped (§6,
         // §8: whether cancel alone ends an alerting alarm is not known yet).
-        if !cancelled.isEmpty {
-            let after = await alarms.entries()
+        if !cancelled.isEmpty, let after = await alarms.entries() {
             for entry in after where cancelled.contains(entry.id) && entry.isAlerting {
                 do {
                     try await alarms.stop(id: entry.id)

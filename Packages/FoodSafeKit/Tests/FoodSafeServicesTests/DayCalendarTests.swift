@@ -40,4 +40,38 @@ struct DayCalendarTests {
     func identifier() throws {
         #expect(try calendar(offsetHours: 0).identifier == "gregorian")
     }
+
+    @Test("CORE-API §2.2 a Buddhist phone still gives the Gregorian day")
+    func nonGregorianDay() throws {
+        var buddhist = Calendar(identifier: .buddhist)
+        buddhist.timeZone = try #require(TimeZone(secondsFromGMT: 0))
+        let day = DayCalendar(calendar: buddhist)
+        // CalendarDay is Gregorian: the Buddhist year would be 2569.
+        #expect(day.day(for: Self.instant).iso == "2026-04-18")
+        #expect(day.identifier == "buddhist")
+    }
+
+    @Test("B-17 the trigger fields are written in the phone's calendar")
+    func triggerFields() throws {
+        var buddhist = Calendar(identifier: .buddhist)
+        buddhist.timeZone = try #require(TimeZone(secondsFromGMT: 0))
+        let day = DayCalendar(calendar: buddhist)
+        let components = day.triggerComponents(for: CalendarDay(dayNumber: 20_561), minute: 1080)
+        #expect(components.hour == 18)
+        #expect(components.minute == 0)
+        // The system resolves these fields in the Buddhist calendar: they must
+        // land on 2026-04-18 18:00 UTC, not on a Buddhist year 2026.
+        let date = try #require(buddhist.date(from: components))
+        #expect(date == Date(timeIntervalSince1970: 1_776_535_200))
+    }
+
+    @Test("B-17 the trigger fields of a Gregorian phone are the day itself")
+    func triggerFieldsGregorian() throws {
+        let components = try calendar(offsetHours: 0).triggerComponents(for: CalendarDay(dayNumber: 20_561), minute: 1080)
+        #expect(components.year == 2026)
+        #expect(components.month == 4)
+        #expect(components.day == 18)
+        #expect(components.hour == 18)
+        #expect(components.minute == 0)
+    }
 }

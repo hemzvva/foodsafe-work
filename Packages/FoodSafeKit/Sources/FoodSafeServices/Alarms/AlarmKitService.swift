@@ -3,6 +3,7 @@ import Foundation
 
 #if canImport(AlarmKit)
 import AlarmKit
+import SwiftUI
 
 /// The metadata of a timer's alarm. AlarmKit wants a metadata type and allows
 /// an empty implementation (COOKING-TIMERS-AND-ALARMS §3).
@@ -16,7 +17,14 @@ struct TimerAlarmInfo: AlarmMetadata {}
 /// first CI build settles the exact parameter set (§8). The alarm is
 /// alert-only: no countdown, no Live Activity and no widget extension.
 public struct AlarmKitService: AlarmService {
-    public init() {}
+    /// The alert's tint: the design accent, given by the App so that this layer
+    /// holds no colour token (the tint is a SwiftUI `Color`; the import is for
+    /// that type only, never a view - Q-12).
+    private let tint: Color
+
+    public init(tint: Color) {
+        self.tint = tint
+    }
 
     public func authorization() async -> PermissionState {
         Self.word(AlarmManager.shared.authorizationState)
@@ -26,26 +34,29 @@ public struct AlarmKitService: AlarmService {
         Self.word(try await AlarmManager.shared.requestAuthorization())
     }
 
-    public func entries() async -> [SystemAlarmEntry] {
-        // `alarms` throws; a read that fails is treated as an empty system list.
-        // The plan is rebuilt on every trigger, so the next good read repairs it
-        // (DOUBT-LOG D-121: no event code exists for a failed alarm read).
-        let alarms = (try? AlarmManager.shared.alarms) ?? []
-        return alarms.map { alarm in
-            var fireDate: Double?
-            if case let .fixed(date) = alarm.schedule {
-                fireDate = date.timeIntervalSince1970
+    public func entries() async -> [SystemAlarmEntry]? {
+        do {
+            return try AlarmManager.shared.alarms.map { alarm in
+                var fireDate: Double?
+                if case let .fixed(date) = alarm.schedule {
+                    fireDate = date.timeIntervalSince1970
+                }
+                let isAlerting: Bool
+                switch alarm.state {
+                case .alerting: isAlerting = true
+                default: isAlerting = false
+                }
+                return SystemAlarmEntry(
+                    id: alarm.id.uuidString.lowercased(),
+                    fireDate: fireDate,
+                    isAlerting: isAlerting
+                )
             }
-            let isAlerting: Bool
-            switch alarm.state {
-            case .alerting: isAlerting = true
-            default: isAlerting = false
-            }
-            return SystemAlarmEntry(
-                id: alarm.id.uuidString.lowercased(),
-                fireDate: fireDate,
-                isAlerting: isAlerting
-            )
+        } catch {
+            // No event code exists for a failed alarm read (D-121). The run
+            // ends instead of planning from an empty list, which would make
+            // every running timer look unowned.
+            return nil
         }
     }
 
@@ -55,11 +66,12 @@ public struct AlarmKitService: AlarmService {
             secondaryButton: nil,
             secondaryButtonBehavior: nil
         )
-        // The tint is left to the system: a tint is a SwiftUI Color, and this
-        // layer does not import SwiftUI (task card T-02, "Do not").
+        // The tint is a SwiftUI Color, so this one file imports SwiftUI for the
+        // type; the App supplies the design accent (Q-12).
         let attributes = AlarmAttributes(
             presentation: AlarmPresentation(alert: alert),
-            metadata: TimerAlarmInfo()
+            metadata: TimerAlarmInfo(),
+            tintColor: tint
         )
         // The stop control is the system's, and the sound is the system's own
         // (COOKING-TIMERS §4), so only the schedule and the attributes are given.

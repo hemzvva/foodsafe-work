@@ -102,6 +102,27 @@ struct DigestTests {
         #expect(await sink.events(of: .digestAuth).map(\.detail) == ["denied"])
     }
 
+    @Test("FIELD-QUALITY §3.3 an unknown state after the ask stays unknown")
+    func requestUnknown() async throws {
+        let scheduler = FakeNotificationScheduler()
+        let sink = FakeEventSink()
+        let digest = makeDigest(scheduler: scheduler, sink: sink)
+        await scheduler.setStatus(.provisional)
+        #expect(await digest.requestAuthorization() == nil)
+        #expect(await sink.events(of: .digestAuth).map(\.detail) == ["unknown"])
+    }
+
+    @Test("B-26 a failed ask records its error and returns the state")
+    func requestFails() async throws {
+        let scheduler = FakeNotificationScheduler()
+        let sink = FakeEventSink()
+        let digest = makeDigest(scheduler: scheduler, sink: sink)
+        await scheduler.setRequestError(FakeNotificationError())
+        await scheduler.setStatus(.notDetermined)
+        #expect(await digest.requestAuthorization() == .notDetermined)
+        #expect(await sink.events(of: .digestAuth).map(\.detail) == ["FakeNotificationError:7"])
+    }
+
     @Test("B-17 the whole set is replaced: old digest requests removed, new ones added at the minute")
     func replaceAll() async throws {
         let scheduler = FakeNotificationScheduler()
@@ -119,7 +140,8 @@ struct DigestTests {
         let calls = await scheduler.calls
         #expect(calls.count == 3)
         #expect(calls[0] == .pendingIdentifiers)
-        #expect(calls[1] == .removePending(identifiers: ["digest-2026-04-17"]))
+        // The app owns the notification centre: every pending request goes.
+        #expect(calls[1] == .removePending(identifiers: ["digest-2026-04-17", "other"]))
         guard case let .add(identifier, title, body, components) = calls[2] else {
             Issue.record("expected an add, got \(calls[2])")
             return

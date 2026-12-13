@@ -56,6 +56,8 @@ public actor FakeAlarmService: AlarmService {
     public var scheduledIds: [String] = []
     /// Whether the permission request throws.
     public var requestFails = false
+    /// Whether the system's alarm list cannot be read.
+    public var entriesFail = false
     /// Set when a call entered while another was waiting: two runs overlapped.
     public private(set) var overlapDetected = false
 
@@ -100,6 +102,10 @@ public actor FakeAlarmService: AlarmService {
         requestFails = value
     }
 
+    public func setEntriesFail(_ value: Bool) {
+        entriesFail = value
+    }
+
     /// Makes these kinds of call throw.
     public func fail(on kinds: Set<CallKind>) {
         failKinds = kinds
@@ -124,10 +130,10 @@ public actor FakeAlarmService: AlarmService {
         return requestedAnswer
     }
 
-    public func entries() async -> [SystemAlarmEntry] {
+    public func entries() async -> [SystemAlarmEntry]? {
         await enter(.entries)
         calls.append(.entries)
-        return systemEntries
+        return entriesFail ? nil : systemEntries
     }
 
     public func schedule(title: String, fireDate: Double) async throws -> String {

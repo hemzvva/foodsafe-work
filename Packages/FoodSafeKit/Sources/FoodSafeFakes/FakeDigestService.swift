@@ -42,7 +42,7 @@ public actor FakeDigestService: DigestService {
         return permission
     }
 
-    public func requestAuthorization() async -> PermissionState {
+    public func requestAuthorization() async -> PermissionState? {
         calls.append(.requestAuthorization)
         permission = requestedAnswer
         return requestedAnswer

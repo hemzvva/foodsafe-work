@@ -25,4 +25,13 @@ struct PlatformTests {
         awake.restore()
         #expect(awake.calls == [.keepOn, .restore])
     }
+
+    @Test("ARCHITECTURE §4 the alarm runner fake records its calls")
+    func alarmRunnerFake() async {
+        let runner = FakeAlarmRunner()
+        await runner.start()
+        await runner.run()
+        await runner.stop()
+        #expect(await runner.calls == [.start, .run, .stop])
+    }
 }

@@ -35,8 +35,13 @@ public protocol AlarmService: Sendable {
     /// Asks for the alarm permission and returns the answer.
     func requestAuthorization() async throws -> PermissionState
 
-    /// Every alarm of the app that the system holds, with its state.
-    func entries() async -> [SystemAlarmEntry]
+    /// Every alarm of the app that the system holds, with its state; nil when
+    /// the system's list could not be read.
+    ///
+    /// A failed read is not an empty list: the plan would treat every running
+    /// timer as unowned, schedule a duplicate and overwrite its id, and the
+    /// real alarm would never be cancelled (D-121).
+    func entries() async -> [SystemAlarmEntry]?
 
     /// Schedules one alert-only alarm at a fixed date and returns its
     /// lower-case id (COOKING-TIMERS-AND-ALARMS §4).

@@ -44,6 +44,20 @@ struct PlanCase: Sendable, CustomTestStringConvertible {
 
 private let planCases: [PlanCase] = [
     PlanCase(
+        name: "#1 nothing running and nothing scheduled", now: 1000,
+        timers: [],
+        system: [],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [], forgottenSteps: []
+    ),
+    PlanCase(
+        name: "#2 a new timer gets an alarm at endsAt", now: 1000,
+        timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: nil)],
+        system: [],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [.schedule(1480)], forgottenSteps: []
+    ),
+    PlanCase(
         name: "#3 an alarm at endsAt needs no call", now: 1000,
         timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: a1)],
         system: [SystemSetup(id: a1, fireDate: 1480)],
@@ -51,9 +65,44 @@ private let planCases: [PlanCase] = [
         expected: [], forgottenSteps: []
     ),
     PlanCase(
+        name: "#4 an alarm half a second off is in sync", now: 1000,
+        timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: a1)],
+        system: [SystemSetup(id: a1, fireDate: 1480.5)],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [], forgottenSteps: []
+    ),
+    PlanCase(
         name: "#5 an alarm one second late is stale", now: 1000,
         timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: a1)],
         system: [SystemSetup(id: a1, fireDate: 1481)],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [.cancel(a1), .schedule(1480)], forgottenSteps: []
+    ),
+    PlanCase(
+        name: "#6 an alarm one second early is stale", now: 1000,
+        timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: a1)],
+        system: [SystemSetup(id: a1, fireDate: 1479)],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [.cancel(a1), .schedule(1480)], forgottenSteps: []
+    ),
+    PlanCase(
+        name: "#7 one minute added: the old alarm is replaced", now: 1258,
+        timers: [TimerSetup(step: 2, endsAt: 1540, alarmId: a1)],
+        system: [SystemSetup(id: a1, fireDate: 1480)],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [.cancel(a1), .schedule(1540)], forgottenSteps: []
+    ),
+    PlanCase(
+        name: "#8 the alarm is gone from the system: scheduled again", now: 1000,
+        timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: a1)],
+        system: [],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [.schedule(1480)], forgottenSteps: []
+    ),
+    PlanCase(
+        name: "#9 an alarm without a fixed date is replaced", now: 1000,
+        timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: a1)],
+        system: [SystemSetup(id: a1, fireDate: nil)],
         permission: .authorized, requestedAnswer: .authorized,
         expected: [.cancel(a1), .schedule(1480)], forgottenSteps: []
     ),
@@ -72,14 +121,74 @@ private let planCases: [PlanCase] = [
         expected: [], forgottenSteps: [2]
     ),
     PlanCase(
+        name: "#12 a finished timer whose alarm is still there is left alone", now: 1500,
+        timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: a1)],
+        system: [SystemSetup(id: a1, fireDate: 1480)],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [], forgottenSteps: []
+    ),
+    PlanCase(
+        name: "#13 a timer that ends exactly now is finished", now: 1480,
+        timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: nil)],
+        system: [],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [], forgottenSteps: []
+    ),
+    PlanCase(
+        name: "#14 a timer that ends exactly now with a lost alarm forgets its alarm id", now: 1480,
+        timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: a1)],
+        system: [],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [], forgottenSteps: [2]
+    ),
+    PlanCase(
+        name: "#15 half a second before the end the timer still runs", now: 1479.5,
+        timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: nil)],
+        system: [],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [.schedule(1480)], forgottenSteps: []
+    ),
+    PlanCase(
+        name: "#16 two timers: one in sync, one new", now: 1000,
+        timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: a1), TimerSetup(step: 5, endsAt: 2200, alarmId: nil)],
+        system: [SystemSetup(id: a1, fireDate: 1480)],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [.schedule(2200)], forgottenSteps: []
+    ),
+    PlanCase(
         name: "#17 schedules are made in step order", now: 1000,
-        timers: [
-            TimerSetup(step: 5, endsAt: 2200, alarmId: nil),
-            TimerSetup(step: 2, endsAt: 1480, alarmId: nil),
-        ],
+        timers: [TimerSetup(step: 5, endsAt: 2200, alarmId: nil), TimerSetup(step: 2, endsAt: 1480, alarmId: nil)],
         system: [],
         permission: .authorized, requestedAnswer: .authorized,
         expected: [.schedule(1480), .schedule(2200)], forgottenSteps: []
+    ),
+    PlanCase(
+        name: "#18 cancels by id come before schedules", now: 1000,
+        timers: [TimerSetup(step: 1, endsAt: 1300, alarmId: nil)],
+        system: [SystemSetup(id: a9, fireDate: 5000), SystemSetup(id: a2, fireDate: 6000)],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [.cancel(a2), .cancel(a9), .schedule(1300)], forgottenSteps: []
+    ),
+    PlanCase(
+        name: "#19 two timers name one alarm: the lower step keeps it", now: 1000,
+        timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: a1), TimerSetup(step: 5, endsAt: 2200, alarmId: a1)],
+        system: [SystemSetup(id: a1, fireDate: 1480)],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [.schedule(2200)], forgottenSteps: []
+    ),
+    PlanCase(
+        name: "#20 a finished and a running timer, both alarms in sync", now: 1500,
+        timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: a1), TimerSetup(step: 5, endsAt: 2200, alarmId: a2)],
+        system: [SystemSetup(id: a1, fireDate: 1480), SystemSetup(id: a2, fireDate: 2200)],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [], forgottenSteps: []
+    ),
+    PlanCase(
+        name: "#21 two timers of one recipe", now: 1000,
+        timers: [TimerSetup(step: 2, endsAt: 1300, alarmId: nil), TimerSetup(step: 3, endsAt: 2800, alarmId: nil)],
+        system: [],
+        permission: .authorized, requestedAnswer: .authorized,
+        expected: [.schedule(1300), .schedule(2800)], forgottenSteps: []
     ),
     PlanCase(
         name: "#22 denied: nothing is scheduled", now: 1000,
@@ -97,10 +206,7 @@ private let planCases: [PlanCase] = [
     ),
     PlanCase(
         name: "#24 denied: cancels first, then forgets by step", now: 1000,
-        timers: [
-            TimerSetup(step: 5, endsAt: 2200, alarmId: a2),
-            TimerSetup(step: 2, endsAt: 1540, alarmId: a1),
-        ],
+        timers: [TimerSetup(step: 5, endsAt: 2200, alarmId: a2), TimerSetup(step: 2, endsAt: 1540, alarmId: a1)],
         system: [SystemSetup(id: a1, fireDate: 1480), SystemSetup(id: a9, fireDate: 7000)],
         permission: .denied, requestedAnswer: .denied,
         expected: [.cancel(a1), .cancel(a9)], forgottenSteps: [2, 5]
@@ -343,5 +449,66 @@ struct AlarmCoordinatorTests {
         await run.value
         let invalid = await parts.sink.events(of: .stateInvalid)
         #expect(invalid.map(\.detail) == ["timer"])
+    }
+
+    @Test("D-121 a failed read of the system's alarms ends the run without planning")
+    func entriesFailure() async throws {
+        let parts = try await make(PlanCase(
+            name: "stale alarm", now: 1000,
+            timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: a1)],
+            system: [SystemSetup(id: a1, fireDate: 1400)],
+            permission: .authorized, requestedAnswer: .authorized,
+            expected: [], forgottenSteps: []
+        ))
+        await parts.alarms.setEntriesFail(true)
+        await parts.coordinator.run()
+        #expect(await observed(parts.alarms).isEmpty)
+        let session = try parts.store.session()
+        #expect(session?.timers.first?.alarmId == a1)
+    }
+
+    @Test("DATA-MODEL §4 a session whose recipe is gone writes state.invalid and ends the run")
+    func missingRecipe() async throws {
+        let store = try makeStore()
+        try store.startSession(recipeId: "tomato-pasta", servings: 3, swaps: [:], now: 1000)
+        let alarms = FakeAlarmService(
+            entries: [SystemAlarmEntry(id: a9, fireDate: 2000, isAlerting: false)]
+        )
+        let sink = FakeEventSink()
+        let coordinator = AlarmCoordinator(
+            store: store,
+            alarms: alarms,
+            sink: sink,
+            clock: FakeClock(now: 1000),
+            content: ContentBundle(ingredients: [], recipes: [], clusters: [], factors: [])
+        )
+        await coordinator.run()
+        #expect(await observed(alarms).isEmpty)
+        let invalid = await sink.events(of: .stateInvalid)
+        #expect(invalid.map(\.detail) == ["session"])
+    }
+
+    @Test("COOKING-TIMERS §5.4 three triggers during a run make one extra run")
+    func triggersCoalesce() async throws {
+        let parts = try await make(PlanCase(
+            name: "one new timer", now: 1000,
+            timers: [TimerSetup(step: 2, endsAt: 1480, alarmId: nil)],
+            system: [],
+            permission: .authorized, requestedAnswer: .authorized,
+            expected: [], forgottenSteps: []
+        ))
+        await parts.alarms.setRecordScheduledAlarms(false)
+        await parts.alarms.waitOnce(at: .schedule)
+
+        let run = Task { await parts.coordinator.run() }
+        await parts.alarms.waitUntilWaiting()
+        await parts.coordinator.trigger()
+        await parts.coordinator.trigger()
+        await parts.coordinator.trigger()
+        await parts.alarms.release()
+        await run.value
+        // One run for the first trigger and one for the three that came in
+        // between, not four.
+        #expect(await parts.alarms.calls(of: .schedule).count == 2)
     }
 }

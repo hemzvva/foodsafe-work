@@ -28,6 +28,7 @@ Status: open | settled | owner-needed
 | Q-09 | T-11 | A bad alarm id is repaired, not deleted | settled |
 | Q-10 | T-11 | The outcome id is unique within a month only | settled |
 | Q-11 | T-02 | The services layer's open corners | settled |
+| Q-12 | T-02 | SwiftUI in the one AlarmKit file | settled |
 
 ### Q-01 T-02, T-16 A backup for a missed system alarm
 Question or challenge: D-X-83 makes the system alarm the only alert of a timer. Developers report late, silent and lost AlarmKit alarms on iOS 26.0 to 27.0 that Apple has not said it fixed (`03-ENGINEERING/COOKING-TIMERS-AND-ALARMS.md` §7.1). A timer that does not ring is the one failure a cooking app cannot blame on the person. The alternative: also schedule a time-sensitive local notification at `endsAt` for each running timer, with the identifier `timer-` and the step position, removed when the timer is removed or when the app is open at zero.
@@ -104,4 +105,11 @@ Question or challenge: the services card met these silences: a `digest.auth` wor
 Chose: `unknown` for the undocumented permission states; the default sound; `DigestService.replace(rows:today:nowMinute:reminderMinute:enabled:)` calls Core's rule; `updates()` is async; a vanished timer writes `state.invalid timer`; a failed session read ends the run quietly, since Data already wrote `store.open.fail`; a failed read of the system alarms reads as an empty list, because the kit gives no event code for it; the no-store case is tested as `Reminder: unknown` and `Items: unknown`; the mail result words live in Services with the composer in the App; the App reads the release channel once at launch.
 Why: each fact keeps one owner, and no rule is written twice.
 Would change if: a later card or the owner needs another word or another owner.
+Status: settled
+
+### Q-12 T-02 SwiftUI in the one AlarmKit file
+Question or challenge: the T-02 card says "Do not import SwiftUI", but `AlarmAttributes(presentation:metadata:tintColor:)` requires a non-nil SwiftUI `Color`, and COOKING-TIMERS §4 says the tint is the design accent. Two kit documents meet here, and the parameter cannot be omitted.
+Chose: `AlarmKitService.swift` imports SwiftUI for the `Color` type only (never a view), takes the tint in its init, and the App supplies the design accent, so no colour token lives in Services.
+Why: the alarm API has no tintless form, and passing a system colour would write a colour outside the tokens. The import brings a type, not a view, so the layering stays: Services never shows anything.
+Would change if: a later AlarmKit version makes the tint optional, or the owner prefers another way.
 Status: settled
