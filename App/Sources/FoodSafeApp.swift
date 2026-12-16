@@ -1,26 +1,30 @@
+import FoodSafeFeatures
 import SwiftUI
 
-#if DEBUG
-import FoodSafeFeatures
-#endif
-
-/// The entry point of the app.
-///
-/// This is the scaffolding of card T-00: one window with one line of text, or
-/// the design gallery of T-01 for its launch argument. Card T-12 replaces it
-/// with the shell, the launch order and the first run.
+/// The entry point of the app: the composition root, the launch router and the
+/// window. Under `#if DEBUG` the design gallery replaces them for its launch
+/// argument (ARCHITECTURE §5, §7).
 @main
 struct FoodSafeApp: App {
+    @State private var root: CompositionRoot
+    @State private var launch: LaunchRouter
+
+    init() {
+        let root = CompositionRoot()
+        _root = State(initialValue: root)
+        _launch = State(initialValue: LaunchRouter(environment: root.environment))
+    }
+
     var body: some Scene {
         WindowGroup {
             #if DEBUG
             if DesignGalleryView.isRequested {
                 DesignGalleryView()
             } else {
-                Text("FoodSafe")
+                AppRootView(launch: launch, haptics: root.haptics)
             }
             #else
-            Text("FoodSafe")
+            AppRootView(launch: launch, haptics: root.haptics)
             #endif
         }
     }

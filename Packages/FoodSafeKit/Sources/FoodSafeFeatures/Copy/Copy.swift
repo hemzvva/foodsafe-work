@@ -9,4 +9,10 @@ public enum Copy {
     public static let kitchenUpdated = "Kitchen updated"
     /// The toast after a report was copied (R-00-6).
     public static let copied = "Copied"
+    /// E-06: a save failed, on the surface of the failed action.
+    public static let saveFailed = "Couldn't save. Please try again."
+    /// E-09: notifications are off in the system (S-13, S-14).
+    public static let notificationsOff = "Notifications are off for FoodSafe. Turn them on in Settings to get the daily reminder."
+    /// The button of E-09, which opens the app's page in the Settings app.
+    public static let openSettings = "Open Settings"
 }

@@ -29,6 +29,7 @@ Status: open | settled | owner-needed
 | Q-10 | T-11 | The outcome id is unique within a month only | settled |
 | Q-11 | T-02 | The services layer's open corners | settled |
 | Q-12 | T-02 | SwiftUI in the one AlarmKit file | settled |
+| Q-13 | T-12 | The shell and first run's open corners | settled |
 
 ### Q-01 T-02, T-16 A backup for a missed system alarm
 Question or challenge: D-X-83 makes the system alarm the only alert of a timer. Developers report late, silent and lost AlarmKit alarms on iOS 26.0 to 27.0 that Apple has not said it fixed (`03-ENGINEERING/COOKING-TIMERS-AND-ALARMS.md` §7.1). A timer that does not ring is the one failure a cooking app cannot blame on the person. The alternative: also schedule a time-sensitive local notification at `endsAt` for each running timer, with the identifier `timer-` and the step position, removed when the timer is removed or when the app is open at zero.
@@ -112,4 +113,11 @@ Question or challenge: the T-02 card says "Do not import SwiftUI", but `AlarmAtt
 Chose: `AlarmKitService.swift` imports SwiftUI for the `Color` type only (never a view), takes the tint in its init, and the App supplies the design accent, so no colour token lives in Services.
 Why: the alarm API has no tintless form, and passing a system colour would write a colour outside the tokens. The import brings a type, not a view, so the layering stays: Services never shows anything.
 Would change if: a later AlarmKit version makes the tint optional, or the owner prefers another way.
+Status: settled
+
+### Q-13 T-12 The shell and first run's open corners
+Question or challenge: the shell card met these silences: its Layer says S-18 only, but A-18-4 requires `Report a problem` to open S-19; the Dynamic Type audit trips on the tagline's and the labels' roles; the disabled opacity fails the contrast audit; T-12 names K1 to K8 but `kitchens.json` has no K4; the fixture kitchen ids differ from the shipped content ids; ARCHITECTURE §7 does not say whether a named debug kitchen skips the first run; R-14-1's grouping has no Core function; and a nil notification permission is not one of the three states that A-14-4 and E-09 describe.
+Chose: a minimal S-19 (title, intro, the complete report text) that T-17 extends; the welcome tagline in the `reading` role and the starter names in `body`, which TYPOGRAPHY also assigns to welcome copy and ingredient names; S-14's Add disabled at full contrast instead of a failing opacity; an unknown kitchen name is an empty kitchen; the debug seeding resolves an id exactly, then by alias, then as an own item (so `pepper` becomes an own item); K1 to K8 start with `welcomeDone` and `starterDone` true while `empty` stays a first run; the grouping stays in `StarterModel` until a Core card owns it; a nil notification state shows the switch off with no E-09 note.
+Why: each choice keeps the card's own screens honest and its tests passing without writing a rule twice; the ones that belong to another card are named so that card can take them.
+Would change if: T-17 wants a different S-19 entry, TYPOGRAPHY changes the roles, or the owner wants the debug kitchens to behave otherwise.
 Status: settled
