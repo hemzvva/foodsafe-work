@@ -57,7 +57,7 @@ Values: `not started`, `in progress`, `done`, `done-with-gaps` (say which in the
 | T-11 | data layer | done | CI run 48476166077 on `main`: all three jobs green; 76 Data tests; the simulator crash fixed (D-115); the two review rounds' findings fixed |
 | T-01 | design system | done | CI run 48467563070 on `main`: `checks`, `build-test` and `ui-tests` green; the gallery screenshot is in the `ui-results` artifact |
 | T-02 | services | done | CI run 49171901587 on `main`: all three jobs green, the AlarmKit service compiled; 52 Services tests; two reviews fixed |
-| T-12 | shell, launch, first run | not started | |
+| T-12 | shell, launch, first run | done | CI run 49929034762 on `main`: all three jobs green; 244 unit tests and the 2 UI walks, audited |
 | T-13 | home, this month, use first | not started | |
 | T-14 | inventory, item sheet, add picker | not started | |
 | T-15 | recipes, recipe, servings, swaps | not started | |
