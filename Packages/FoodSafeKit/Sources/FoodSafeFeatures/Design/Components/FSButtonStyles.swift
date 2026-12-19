@@ -73,3 +73,19 @@ extension ButtonStyle where Self == FSSecondaryButtonStyle {
 extension ButtonStyle where Self == FSTextButtonStyle {
     public static var fsText: FSTextButtonStyle { FSTextButtonStyle() }
 }
+
+/// A card or a row that is a button keeps its drawn look and shows the press
+/// of `DESIGN-SYSTEM.md` §3: one point down, a little dimmer (D-X-85).
+public struct FSPlainPressButtonStyle: ButtonStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? FSPress.dimmedOpacity : 1)
+            .offset(y: configuration.isPressed ? FSPress.offset : 0)
+    }
+}
+
+extension ButtonStyle where Self == FSPlainPressButtonStyle {
+    public static var fsPlainPress: FSPlainPressButtonStyle { FSPlainPressButtonStyle() }
+}

@@ -80,6 +80,9 @@ public enum FSMotionToken: String, Sendable, CaseIterable {
 
 /// Resolves a motion token for the current Reduce Motion setting.
 public enum FSMotion {
+    /// M-04: the delay between two cards that rise in.
+    public static let stagger = 0.04
+
     /// The token as it plays: itself, or the cross-fade, or nothing.
     public static func resolve(_ token: FSMotionToken, reduceMotion: Bool) -> FSResolvedMotion {
         guard reduceMotion else {

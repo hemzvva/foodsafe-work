@@ -33,6 +33,8 @@ final class LaunchRouter {
     var isReportShown = false
     let tabs: AppRouter
     let appModel: AppModel
+    /// S-02 and its S-12, once the store and the content are open.
+    private(set) var home: HomeModel?
 
     private let environment: LaunchEnvironment
     private var store: KitchenStore?
@@ -64,6 +66,7 @@ final class LaunchRouter {
             await environment.sink.record(.appLaunch)
         }
         appModel.refreshToday()
+        home?.refresh()
         guard let store else { return }
         do {
             _ = try store.discardSessionIfIdle(now: environment.clock.now())
@@ -80,6 +83,7 @@ final class LaunchRouter {
     func observeDayChanges() async {
         for await _ in environment.clock.dayChanges() {
             appModel.refreshToday()
+            home?.refresh()
             guard let store else { continue }
             do {
                 try await makeDigest(store)
@@ -115,6 +119,7 @@ final class LaunchRouter {
             do {
                 let opened = try environment.storeOpener(loaded)
                 store = opened
+                home = HomeModel(content: loaded, store: opened, clock: environment.clock, router: tabs)
                 _ = try opened.discardSessionIfIdle(now: environment.clock.now())
                 let runner = environment.makeAlarmRunner(opened, loaded)
                 alarmRunner = runner
@@ -212,6 +217,7 @@ final class LaunchRouter {
         await alarmRunner?.stop()
         alarmRunner = nil
         store = nil
+        home = nil
     }
 
     /// Replaces the reminder's requests for the current kitchen (B-17).

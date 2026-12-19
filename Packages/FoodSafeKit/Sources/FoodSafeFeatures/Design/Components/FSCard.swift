@@ -7,17 +7,20 @@ public struct FSCard<Content: View>: View {
     private let id: FSAccessibilityID?
     private let tilt: Double
     private let padding: CGFloat
+    private let fill: FSPaletteColor
     private let content: Content
 
     public init(
         id: FSAccessibilityID? = nil,
         tilt: Double = 0,
         padding: CGFloat = FSSpace.Rhythm.four,
+        fill: FSPaletteColor = FSPalette.card,
         @ViewBuilder content: () -> Content
     ) {
         self.id = id
         self.tilt = tilt
         self.padding = padding
+        self.fill = fill
         self.content = content()
     }
 
@@ -28,7 +31,7 @@ public struct FSCard<Content: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background {
                     RoundedRectangle(cornerRadius: FSRadius.card, style: .continuous)
-                        .fill(FSPalette.card.color)
+                        .fill(fill.color)
                 }
                 .overlay {
                     RoundedRectangle(cornerRadius: FSRadius.card, style: .continuous)

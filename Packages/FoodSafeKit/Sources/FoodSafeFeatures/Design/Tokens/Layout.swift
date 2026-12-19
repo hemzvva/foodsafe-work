@@ -80,6 +80,12 @@ public enum FSMetric {
     public static let inventoryRowArt: CGFloat = 54
     /// The largest shadow that `COLOUR.md` allows: one soft shadow of 2 pt.
     public static let shadowRadius: CGFloat = 2
+    /// M-05: the attention dot of the banner.
+    public static let attentionDot: CGFloat = 8
+    /// M-04: how far a card rises into place.
+    public static let cardRise: CGFloat = 12
+    /// M-05: how far the attention dot grows in one pulse.
+    public static let attentionPulse: CGFloat = 1.2
 }
 
 /// The pressed state of a control. `DESIGN-SYSTEM.md` §3 says a pressed primary

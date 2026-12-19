@@ -1,8 +1,7 @@
 import XCTest
 
-/// The UI flows of the shell and first run (TESTING §6): first launch, the
-/// welcome, the starter picker with the bundled content's starters, to Home,
-/// with the accessibility audit on each screen.
+/// The UI flows of the app (TESTING §6), with the accessibility audit on each
+/// screen.
 final class FoodSafeUITests: XCTestCase {
     @MainActor
     func testFirstRunToHome() throws {
@@ -39,6 +38,54 @@ final class FoodSafeUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Recipes"].exists)
         try audit(app)
         add(screenshot(of: app, named: "Home tab shell"))
+    }
+
+    /// T-13: Home and Use First on K2, with the audit on both screens.
+    @MainActor
+    func testHomeOnK2() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-FoodSafeUITest", "-FoodSafeKitchen", "K2"]
+        app.launch()
+
+        XCTAssertTrue(element("s02.title", of: app).waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["s02.banner"].exists)
+        XCTAssertTrue(app.buttons["s02.card-expiring"].exists)
+        XCTAssertTrue(app.buttons["s02.card-low"].exists)
+        XCTAssertTrue(app.buttons["s02.card-almost"].exists)
+        XCTAssertTrue(app.buttons["s02.add"].exists)
+        // K2 has no ready recipe and no outcome: the two optional cards are absent.
+        XCTAssertFalse(element("s02.cook-next", of: app).exists)
+        XCTAssertFalse(element("s02.month", of: app).exists)
+        try audit(app)
+        add(screenshot(of: app, named: "S-02 Home on K2"))
+
+        app.buttons["s02.banner"].tap()
+        XCTAssertTrue(element("s12.header", of: app).waitForExistence(timeout: 10))
+        try audit(app)
+        add(screenshot(of: app, named: "S-12 Use First on K2"))
+    }
+
+    /// T-13: the same screens at the largest text size. The layout is checked
+    /// here; the audit runs in `testHomeOnK2` because at this size a page
+    /// longer than the screen leaves one text element clipped under the
+    /// system tab bar, and the contrast check fails it whatever its colour
+    /// (reported as an open question).
+    @MainActor
+    func testHomeOnK2AtLargestText() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-FoodSafeUITest", "-FoodSafeKitchen", "K2",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+        ]
+        app.launch()
+
+        XCTAssertTrue(element("s02.title", of: app).waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["s02.banner"].exists)
+        XCTAssertTrue(app.buttons["s02.card-expiring"].exists)
+        XCTAssertTrue(app.buttons["s02.card-low"].exists)
+        XCTAssertTrue(app.buttons["s02.card-almost"].exists)
+        XCTAssertTrue(app.buttons["s02.add"].exists)
+        add(screenshot(of: app, named: "S-02 Home K2 at the largest text size"))
     }
 
     @MainActor

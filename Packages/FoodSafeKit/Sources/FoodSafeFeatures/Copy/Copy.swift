@@ -15,4 +15,53 @@ public enum Copy {
     public static let notificationsOff = "Notifications are off for FoodSafe. Turn them on in Settings to get the daily reminder."
     /// The button of E-09, which opens the app's page in the Settings app.
     public static let openSettings = "Open Settings"
+
+    // MARK: - Shared texts of §2
+
+    /// R-00-1: a count of things, `1 item` for one and `0 items` for none.
+    public static func itemCount(_ count: Int) -> String {
+        "\(count) \(count == 1 ? "item" : "items")"
+    }
+
+    /// R-00-1: the banner of S-02 and the header of S-12.
+    public static func attentionCount(_ count: Int) -> String {
+        count == 1 ? "1 item needs attention" : "\(count) items need attention"
+    }
+
+    /// R-02-2: the first three names of the alert set, and how many more it
+    /// holds, as `A, B, C and N more`.
+    public static func alertNames(_ names: [String], more: Int) -> String {
+        let list = names.joined(separator: ", ")
+        return more > 0 ? "\(list) and \(more) more" : list
+    }
+
+    /// R-00-15: the time and the servings of a recipe.
+    public static func recipeMeta(minutes: Int, servings: Int) -> String {
+        "\(minutes) min · \(servings) \(servings == 1 ? "serving" : "servings")"
+    }
+
+    /// R-02-5: the step of a cooking session.
+    public static func stepOf(_ step: Int, _ count: Int) -> String {
+        "Step \(step) of \(count)"
+    }
+
+    /// B-18: the manual outcome that removes a row as used.
+    public static let usedUp = "Used up"
+    /// B-18: the manual outcome that removes a row as thrown away.
+    public static let thrownAway = "Thrown away"
+
+    /// R-00-5: the Undo bar after a row was used up.
+    public static func undoUsedUp(_ name: String) -> String {
+        "Used up: \(name)"
+    }
+
+    /// R-00-5: the Undo bar after a row was thrown away.
+    public static func undoThrownAway(_ name: String) -> String {
+        "Thrown away: \(name)"
+    }
+
+    /// R-00-5: the Undo bar after a row was deleted.
+    public static func undoDeleted(_ name: String) -> String {
+        "Deleted: \(name)"
+    }
 }

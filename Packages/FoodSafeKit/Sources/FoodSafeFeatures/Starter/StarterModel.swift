@@ -184,7 +184,7 @@ public final class StarterModel {
         isWorking = true
         defer { isWorking = false }
         let today = clock.today()
-        let at = Self.epoch(clock.now())
+        let at = EpochSeconds.whole(clock.now())
         do {
             // The rows before, read first so a failed read is E-06 and not a
             // half-applied starter list.
@@ -207,11 +207,5 @@ public final class StarterModel {
         } catch {
             errorText = Copy.saveFailed
         }
-    }
-
-    /// The whole seconds of an instant, never a trap on a bad clock (C-8).
-    static func epoch(_ now: Double) -> Int {
-        guard now.isFinite else { return 0 }
-        return Int(min(max(now, 0), Double(Int.max / 2)))
     }
 }

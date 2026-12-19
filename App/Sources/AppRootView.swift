@@ -43,7 +43,11 @@ struct AppRootView: View {
                 FSPaperBackground()
             }
         case .tabs:
-            RootTabs(router: launch.tabs)
+            if let home = launch.home {
+                RootTabs(router: launch.tabs, home: home)
+            } else {
+                FSPaperBackground()
+            }
         case .dataProblem:
             problem
         }

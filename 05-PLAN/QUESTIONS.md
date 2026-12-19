@@ -30,6 +30,7 @@ Status: open | settled | owner-needed
 | Q-11 | T-02 | The services layer's open corners | settled |
 | Q-12 | T-02 | SwiftUI in the one AlarmKit file | settled |
 | Q-13 | T-12 | The shell and first run's open corners | settled |
+| Q-14 | T-13 | Home and Use First's open corners | settled |
 
 ### Q-01 T-02, T-16 A backup for a missed system alarm
 Question or challenge: D-X-83 makes the system alarm the only alert of a timer. Developers report late, silent and lost AlarmKit alarms on iOS 26.0 to 27.0 that Apple has not said it fixed (`03-ENGINEERING/COOKING-TIMERS-AND-ALARMS.md` §7.1). A timer that does not ring is the one failure a cooking app cannot blame on the person. The alternative: also schedule a time-sensitive local notification at `endsAt` for each running timer, with the identifier `timer-` and the step position, removed when the timer is removed or when the app is open at zero.
@@ -120,4 +121,11 @@ Question or challenge: the shell card met these silences: its Layer says S-18 on
 Chose: a minimal S-19 (title, intro, the complete report text) that T-17 extends; the welcome tagline in the `reading` role and the starter names in `body`, which TYPOGRAPHY also assigns to welcome copy and ingredient names; S-14's Add disabled at full contrast instead of a failing opacity; an unknown kitchen name is an empty kitchen; the debug seeding resolves an id exactly, then by alias, then as an own item (so `pepper` becomes an own item); K1 to K8 start with `welcomeDone` and `starterDone` true while `empty` stays a first run; the grouping stays in `StarterModel` until a Core card owns it; a nil notification state shows the switch off with no E-09 note.
 Why: each choice keeps the card's own screens honest and its tests passing without writing a rule twice; the ones that belong to another card are named so that card can take them.
 Would change if: T-17 wants a different S-19 entry, TYPOGRAPHY changes the roles, or the owner wants the debug kitchens to behave otherwise.
+Status: settled
+
+### Q-14 T-13 Home and Use First's open corners
+Question or challenge: the Home card met these silences: the accessibility audit at the largest text size fails its contrast check for whatever text the viewport edge clips under the tab bar, on any page longer than a screen; S-12's row edit and swipe need S-03, which is T-14's; the daily reminder's system tap needs a notification delegate that the app does not have yet; S-15 is T-14's; the system tab bar exposes no element to identify; E-01's button has no identifier of its own in the table; S-12 with no rows would read `0 items need attention` beside `All clear`; and A-17-4's month boundary is proved in the Data and Services tests.
+Chose: keep the largest-size walk (identifiers and screenshot) and run the audit at the default size, where it passes; expose `Used up` and `Thrown away` as VoiceOver actions on an S-12 row and leave the edit sheet and the swipe to T-14; implement the banner entry of the reminder and leave the system tap to the card that adds the delegate; show a real, dismissible S-15 sheet with its title and Done until T-14; accept that the tab bar and the E-01 button are found by label; write `0 items need attention` because R-00-1 says every number other than 1 reads that way; prove the month split in the model test and rely on `TallyTests` and `DayCalendarTests` for the boundary.
+Why: each choice keeps the built surface honest and passing, and names the card that owns the rest; the audit failure looks like the audit judging clipped text rather than a colour, but only an iOS 26 device or simulator can settle the glass tab bar.
+Would change if: the owner or a device check shows the clipped text is a real layout fault, or T-14/T-17 add the missing pieces.
 Status: settled

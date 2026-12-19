@@ -5,9 +5,11 @@ import SwiftUI
 /// cross-tab move goes through (D-X-77, ARCHITECTURE §6).
 public struct RootTabs: View {
     @Bindable private var router: AppRouter
+    private let home: HomeModel
 
-    public init(router: AppRouter) {
+    public init(router: AppRouter, home: HomeModel) {
         self.router = router
+        self.home = home
     }
 
     public var body: some View {
@@ -16,30 +18,44 @@ public struct RootTabs: View {
             // an older macOS, where only `tabItem` exists (Package.swift).
             #if os(iOS)
             Tab(value: RootTab.home) {
-                TabStack(router: router, tab: .home)
+                TabStack(router: router, tab: .home, home: home) {
+                    HomeView(model: home)
+                        .fsHideNavigationBar()
+                }
             } label: {
                 Label(Copy.shell.home, systemImage: "house")
             }
             Tab(value: RootTab.inventory) {
-                TabStack(router: router, tab: .inventory)
+                TabStack(router: router, tab: .inventory, home: home) {
+                    TabRootView(tab: .inventory)
+                }
             } label: {
                 Label(Copy.shell.inventory, systemImage: "shippingbox")
             }
             Tab(value: RootTab.recipes) {
-                TabStack(router: router, tab: .recipes)
+                TabStack(router: router, tab: .recipes, home: home) {
+                    TabRootView(tab: .recipes)
+                }
             } label: {
                 Label(Copy.shell.recipes, systemImage: "fork.knife")
             }
             #else
-            TabStack(router: router, tab: .home)
-                .tabItem { Label(Copy.shell.home, systemImage: "house") }
-                .tag(RootTab.home)
-            TabStack(router: router, tab: .inventory)
-                .tabItem { Label(Copy.shell.inventory, systemImage: "shippingbox") }
-                .tag(RootTab.inventory)
-            TabStack(router: router, tab: .recipes)
-                .tabItem { Label(Copy.shell.recipes, systemImage: "fork.knife") }
-                .tag(RootTab.recipes)
+            TabStack(router: router, tab: .home, home: home) {
+                HomeView(model: home)
+                    .fsHideNavigationBar()
+            }
+            .tabItem { Label(Copy.shell.home, systemImage: "house") }
+            .tag(RootTab.home)
+            TabStack(router: router, tab: .inventory, home: home) {
+                TabRootView(tab: .inventory)
+            }
+            .tabItem { Label(Copy.shell.inventory, systemImage: "shippingbox") }
+            .tag(RootTab.inventory)
+            TabStack(router: router, tab: .recipes, home: home) {
+                TabRootView(tab: .recipes)
+            }
+            .tabItem { Label(Copy.shell.recipes, systemImage: "fork.knife") }
+            .tag(RootTab.recipes)
             #endif
         }
         .tint(FSPalette.greenDeep.color)
@@ -54,16 +70,19 @@ public struct RootTabs: View {
     }
 }
 
-/// One tab: its navigation stack and the destinations of its typed routes.
-private struct TabStack: View {
+/// One tab: its navigation stack, the root the card gives it, and the
+/// destinations of its typed routes.
+private struct TabStack<Root: View>: View {
     @Bindable var router: AppRouter
     let tab: RootTab
+    let home: HomeModel
+    @ViewBuilder let root: () -> Root
 
     var body: some View {
         NavigationStack(path: path) {
-            TabRootView(tab: tab)
+            root()
                 .navigationDestination(for: AppRoute.self) { route in
-                    RouteDestinationView(route: route)
+                    RouteDestinationView(route: route, home: home)
                 }
         }
     }
@@ -125,8 +144,19 @@ private struct TabRootView: View {
 /// A pushed surface until its card fills it: the surface's page title.
 private struct RouteDestinationView: View {
     let route: AppRoute
+    let home: HomeModel
 
+    @ViewBuilder
     var body: some View {
+        switch route {
+        case .useFirst:
+            UseFirstView(model: home.useFirst)
+        default:
+            placeholder
+        }
+    }
+
+    private var placeholder: some View {
         ZStack {
             FSPaperBackground()
             VStack(alignment: .leading, spacing: FSSpace.Rhythm.five) {
